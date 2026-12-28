@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function admin() { return signed() && request.auth.token.email == 'samikhamis74@gmail.com' && request.auth.token.email_verified == true; }
+    function approved() {
+      return admin() || (signed() && exists(/databases/$(database)/documents/owners/$(request.auth.uid))
+        && get(/databases/$(database)/documents/owners/$(request.auth.uid)).data.approved == true);
+    }
+
+    match /pitches/{id} {
+      allow read: if true;
+      allow create: if approved() && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if approved() && (resource.data.ownerUid == request.auth.uid || admin());
+    }
+
+    match /slots/{id} {
+      allow read: if true;
+      allow create: if signed() && (
+        (request.resource.data.uid == request.auth.uid && request.resource.data.status == 'pending') ||
+        (request.resource.data.uid == request.auth.uid && request.resource.data.status == 'locked' && approved()));
+      allow update: if signed() && (
+        request.resource.data.uid == request.auth.uid || resource.data.uid == request.auth.uid ||
+        resource.data.ownerUid == request.auth.uid || admin());
+      allow delete: if signed() && (resource.data.uid == request.auth.uid || resource.data.ownerUid == request.auth.uid || admin());
+    }
+
+    match /bookings/{id} {
+      allow create: if signed() && request.resource.data.uid == request.auth.uid && request.resource.data.status == 'pending';
+      allow read: if signed() && (resource.data.uid == request.auth.uid || resource.data.ownerUid == request.auth.uid || admin());
+      allow update: if signed() && (resource.data.uid == request.auth.uid || resource.data.ownerUid == request.auth.uid || admin());
+    }
+
+    match /owners/{id} {
+      allow read: if signed() && (request.auth.uid == id || admin());
+      allow create: if signed() && request.auth.uid == id && request.resource.data.approved == false;
+      allow update: if admin();
+    }
+  }
+}
