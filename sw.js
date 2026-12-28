@@ -1,4 +1,0 @@
-const C='sk-v11',F=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
-self.addEventListener('fetch',e=>{if(e.request.method==='POST'&&new URL(e.request.url).pathname.endsWith('/share')){e.respondWith((async()=>{const d=await e.request.formData(),c=await caches.open('sk-share'),f=d.get('file'),t=d.get('text');if(f)await c.put('file',new Response(f));if(t)await c.put('text',new Response(t));return Response.redirect('./',303)})());return}if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
-e.respondWith(fetch(e.request).then(r=>{if(r.ok){const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}return r}).catch(()=>caches.match(e.request)))});
