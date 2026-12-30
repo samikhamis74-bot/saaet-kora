@@ -200,6 +200,27 @@ nav.tabs button.center{transform:translateY(-10px);background:var(--neon);color:
         <button id="btnAddPitch">➕ إنشاء غرفة ملعب جديدة</button>
       </div>
     </div>
+
+    <div class="card">
+      <h3>🔑 تغيير باسورد الأونر الرئيسي</h3>
+      <div class="row">
+        <input id="inNewOwnerPass" type="text" placeholder="اكتب الباسورد الجديد للأونر" style="flex:1">
+        <button class="sm" id="btnSaveOwnerPass" type="button">حفظ</button>
+      </div>
+      <div style="font-size:.76rem;color:var(--mut);margin-top:6px">الباسورد المبدئي لأول مرة هو: <b>202699</b> — غيّره هنا لأي رقم سري يعجبك.</div>
+    </div>
+
+    <div class="card">
+      <h3>🔄 تجديد باسورد لاعب برقم التليفون</h3>
+      <div style="display:grid;gap:8px">
+        <input id="resetPhone" type="tel" placeholder="رقم موبايل اللاعب (مثال: 010xxxxxxxx)">
+        <input id="resetNewPass" type="text" placeholder="الباسورد الجديد للاعب">
+        <div class="grid2">
+          <button id="btnResetPlayerPass" type="button">حفظ الباسورد الجديد</button>
+          <button id="btnSendNewPassWa" type="button" class="sec" style="background:#128c7e;color:#fff;border:0">💬 إرسال على واتساب</button>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- 6) روم استشارات (على شكل يلا لودو: الأونر فوق + مايك لكل ملعب وموظفه) -->
@@ -261,6 +282,36 @@ $('rOwner').onclick=()=>{rolePick='platform_owner';$('rOwner').className='';$('r
 const getOwnerPass=()=>localStorage.getItem('sakora_owner_pass')||'202699';
 const getPlayers=()=>JSON.parse(localStorage.getItem('sakora_players')||'{}');
 const savePlayers=p=>localStorage.setItem('sakora_players',JSON.stringify(p));
+
+const saveOwnerPass=pw=>localStorage.setItem('sakora_owner_pass',pw);
+setTimeout(()=>{
+  const bo=$('btnSaveOwnerPass');
+  if(bo)bo.onclick=()=>{
+    const v=($('inNewOwnerPass').value||'').trim();
+    if(v.length<4)return toast('اكتب باسورد 4 أرقام أو حروف على الأقل');
+    saveOwnerPass(v);$('inNewOwnerPass').value='';
+    toast('✅ تم تغيير باسورد الأونر بنجاح!');
+  };
+  const br=$('btnResetPlayerPass');
+  if(br)br.onclick=()=>{
+    const ph=($('resetPhone').value||'').trim(),pw=($('resetNewPass').value||'').trim();
+    if(!ph||pw.length<4)return toast('اكتب رقم الموبايل وباسورد 4 أرقام على الأقل');
+    const players=getPlayers();
+    players[ph]={name:players[ph]?.name||'لاعب',phone:ph,pass:pw};
+    savePlayers(players);
+    toast('✅ تم تجديد باسورد الرقم '+ph+' بنجاح!');
+  };
+  const bw=$('btnSendNewPassWa');
+  if(bw)bw.onclick=()=>{
+    let ph=($('resetPhone').value||'').trim().replace(/[^0-9]/g,'');
+    const pw=($('resetNewPass').value||'').trim();
+    if(!ph||!pw)return toast('اكتب رقم الموبايل والباسورد الجديد الأول');
+    if(ph.startsWith('01'))ph='2'+ph;
+    const msg=encodeURIComponent('أهلاً بيك في تطبيق «ساكورا» ⚽\nتم تجديد الباسورد الخاص بك:\nرقم الدخول: '+$('resetPhone').value.trim()+'\nالباسورد الجديد: '+pw+'\nالرابط: '+location.href);
+    window.open('https://wa.me/'+ph+'?text='+msg,'_blank');
+  };
+},200);
+
 
 $('btnEnter').onclick=()=>{
   const n=$('inName').value.trim(),ph=$('inPhone').value.trim(),pw=($('inPass').value||'').trim();
