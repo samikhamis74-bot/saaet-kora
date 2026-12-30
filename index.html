@@ -102,7 +102,8 @@ nav.tabs button.center{transform:translateY(-10px);background:var(--neon);color:
 
     <div id="pitchPickWrap" class="hide" style="margin-bottom:10px;text-align:right">
       <label style="font-size:.8rem;color:var(--mut)">اختار غرفتك (ملعبك فقط):</label>
-      <select id="loginPitchSel"></select>
+      <select id="loginPitchSel" style="margin-bottom:6px"></select>
+      <input id="loginRoomCode" type="password" placeholder="اكتب كود الغرفة السري">
     </div>
     <div style="display:grid;gap:8px;text-align:right">
       <input id="inName" placeholder="الاسم">
@@ -168,6 +169,7 @@ nav.tabs button.center{transform:translateY(-10px);background:var(--neon);color:
       </div>
       <div id="roomStats" class="grid2" style="margin-bottom:10px"></div>
       <div id="roomBookings"></div>
+      <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px"><h3 style="margin:0 0 8px">🧾 سجل التأكيدات والإلغاءات (مين عمل المعاملة)</h3><div id="roomAudit"></div></div>
     </div>
   </section>
 
@@ -188,6 +190,11 @@ nav.tabs button.center{transform:translateY(-10px);background:var(--neon);color:
           <input id="npNight" type="number" placeholder="سعر بالليل" value="250">
         </div>
         <input id="npMap" placeholder="رابط الخريطة (اختياري)">
+        <input id="npOwnerName" placeholder="اسم مالك الملعب">
+        <div class="grid2">
+          <input id="npOwnerPhone" type="tel" placeholder="رقم مالك الملعب">
+          <input id="npRoomCode" placeholder="كود الغرفة السري (مثال: 1122)">
+        </div>
         <button id="btnAddPitch">➕ إنشاء غرفة ملعب جديدة</button>
       </div>
     </div>
@@ -252,6 +259,12 @@ $('rOwner').onclick=()=>{rolePick='platform_owner';$('rOwner').className='';$('r
 $('btnEnter').onclick=()=>{
   const n=$('inName').value.trim(),ph=$('inPhone').value.trim();
   if(!n||!ph)return toast('اكتب اسمك ورقم موبايلك');
+  if(rolePick==='pitch_owner'){
+    const pid=$('loginPitchSel').value;
+    const pp=DB.pitches.find(x=>x.id===pid);
+    const code=($('loginRoomCode').value||'').trim();
+    if(pp&&pp.roomCode&&code!==String(pp.roomCode)){return toast('❌ كود الغرفة غلط — ارجع للأونر')}
+  }
   user={name:n,phone:ph,role:rolePick,pitchId:rolePick==='pitch_owner'?$('loginPitchSel').value:null};
   localStorage.setItem('sakora_user',JSON.stringify(user));
   start();
@@ -287,6 +300,11 @@ function renderHome(){
       </div>`;
     w.append(d);
   });
+  const aw=$('roomAudit');
+  if(aw){
+    const al=(DB.audit||[]).filter(x=>x.pitchId===p.id);
+    aw.innerHTML=al.length?al.map(x=>`<div class="item-row"><div><b>${x.action}</b> — ${x.player} (${x.slot})<div style="font-size:.76rem;color:var(--mut)">بواسطة: <b>${x.byName}</b> (${x.byRole}) • ${x.when}</div></div></div>`).join(''):'<p style="color:var(--mut);font-size:.82rem">لسه مفيش معاملات متسجلة في الغرفة دي.</p>';
+  }
 }
 window.setArea=a=>{selArea=a;renderHome()};
 window.setAmen=a=>{selAmen=a;renderHome()};
@@ -373,8 +391,23 @@ function renderRoom(){
   });
 }
 window.actBook=(id,act)=>{
-  if(act==='ok'){const b=DB.bookings.find(x=>x.id===id);if(b)b.status='ok';toast('تم تأكيد الحجز ✓')}
-  else{DB.bookings=DB.bookings.filter(x=>x.id!==id);toast('تم الإلغاء')}
+  if(!DB.audit)DB.audit=[];
+  const b=DB.bookings.find(x=>x.id===id);
+  const whoRole=user.role==='platform_owner'?'👑 الأونر':'🏟️ صاحب الملعب';
+  const when=new Date().toLocaleString('ar-EG');
+  if(b){
+    DB.audit.unshift({
+      pitchId:b.pitchId,
+      action:act==='ok'?'تأكيد حجز':'إلغاء حجز',
+      player:b.player,
+      slot:b.date+' • '+hLbl(b.hour),
+      byName:user.name,
+      byRole:whoRole,
+      when
+    });
+  }
+  if(act==='ok'){if(b)b.status='ok';toast('تم تأكيد الحجز وتسجيل اسمك في السجل ✓')}
+  else{DB.bookings=DB.bookings.filter(x=>x.id!==id);toast('تم الإلغاء وتسجيل اسمك في السجل')}
   save();renderRoom();
 };
 
@@ -386,9 +419,13 @@ $('btnAddPitch').onclick=()=>{
     day:+$('npDay').value||150,night:+$('npNight').value||250,
     amens:['كافيه','إضاءة ليلية'],
     map:$('npMap').value.trim()||'https://maps.google.com',
+    ownerName:$('npOwnerName').value.trim()||'مالك الملعب',
+    ownerPhone:$('npOwnerPhone').value.trim()||'',
+    roomCode:$('npRoomCode').value.trim()||'1234',
     img:'https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=800&q=70'
   });
-  save();$('npName').value='';toast('تم إنشاء غرفة ملعب جديدة ✓');renderHome();
+  save();$('npName').value='';$('npOwnerName').value='';$('npOwnerPhone').value='';$('npRoomCode').value='';
+  toast('تم إنشاء غرفة الملعب وحفظ بيانات المالك والكود ✓');renderHome();
 };
 
 
