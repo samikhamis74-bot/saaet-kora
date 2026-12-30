@@ -11,7 +11,7 @@
   --warn:#f59e0b;--red:#ef4444;--txt:#f2fff5;--mut:#8fb59c;
 }
 *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:radial-gradient(circle at top,#10311d 0%,#06100c 58%);color:var(--txt);min-height:100vh;padding-bottom:90px}
+body{margin:0;background:linear-gradient(180deg,rgba(6,16,12,.72) 0%,rgba(6,16,12,.90) 65%,#06100c 100%),url('./1798510890189.png') center/cover fixed no-repeat,radial-gradient(circle at top,#10311d 0%,#06100c 58%);color:var(--txt);min-height:100vh;padding-bottom:90px}
 header{position:sticky;top:0;z-index:20;background:rgba(6,16,12,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:1.15rem;letter-spacing:-.2px}
 .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--neon);box-shadow:0 0 12px var(--neon)}
@@ -76,6 +76,27 @@ nav.tabs button.center{transform:translateY(-10px);background:var(--neon);color:
 .consult-msg{padding:6px 9px;border-radius:9px;background:var(--card2);margin-bottom:5px;font-size:.84rem}
 
 </style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+window.SAKORA_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyD3Q92jsniYOhtNKKmKcH8IDOgHNusYoGs",
+  authDomain: "sakora-848f3.firebaseapp.com",
+  projectId: "sakora-848f3",
+  storageBucket: "sakora-848f3.firebasestorage.app",
+  messagingSenderId: "522323175915",
+  appId: "1:522323175915:web:3d406be2fc3b9b9ce511ae",
+  measurementId: "G-MPQ64TN96C"
+};
+try {
+  if (window.firebase && !firebase.apps.length) {
+    firebase.initializeApp(window.SAKORA_FIREBASE_CONFIG);
+    window.sakoraCloudDb = firebase.firestore();
+  }
+} catch (e) {
+  console.warn("Firebase init skipped:", e);
+}
+</script>
 </head>
 <body>
 
@@ -83,7 +104,7 @@ nav.tabs button.center{transform:translateY(-10px);background:var(--neon);color:
   <div class="brand"><span class="dot"></span> ساكورا <span class="badge" id="roleBadge">لاعب</span></div>
   <div class="row" style="gap:6px">
     <button class="sm sec" id="btnShareApp" title="شارك التطبيق">📲 مشاركة</button>
-    <button class="sm sec" id="btnOpenSettings" title="الإعدادات والصيانة">⚙️</button>
+    <button class="sm sec" id="btnOpenSettings" onclick="document.getElementById('settingsModal').style.display='flex'" title="الإعدادات والصيانة">⚙️</button>
     <button class="sm sec" id="btnSwitch">خروج</button>
   </div>
 </header>
@@ -251,6 +272,53 @@ nav.tabs button.center{transform:translateY(-10px);background:var(--neon);color:
   <button data-v="vAdmin" id="navAdmin"><span>👑</span><span>الأونر</span></button>
 </nav>
 
+<div id="settingsModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:14px">
+  <div class="card" style="width:100%;max-width:420px;margin:0">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h3 style="margin:0">⚙️ الإعدادات والدعم الفني</h3>
+      <button class="sm sec" id="btnCloseSettings" onclick="document.getElementById('settingsModal').style.display='none'">✕</button>
+    </div>
+
+    <div style="display:grid;gap:8px">
+      <button id="btnCopyAppLink" type="button">📲 نسخ / مشاركة رابط التطبيق لزملائك</button>
+      <a id="waSupportLink" target="_blank" style="text-decoration:none">
+        <button type="button" class="sec" style="width:100%;background:#128c7e;color:#fff;border:0">💬 واتساب الصيانة والدعم (01069969955)</button>
+      </a>
+
+      <div style="border-top:1px solid var(--line);padding-top:10px;margin-top:4px">
+        <strong style="font-size:.88rem;color:#c9ffd0">🛠️ الصيانة الذاتية (إصلاح تلقائي للتطبيق)</strong>
+        <p style="font-size:.78rem;color:var(--mut);margin:4px 0 8px">لو حصل أي تهنيج أو الشاشة ما بتتحدثش، دوس الزر ده هيصلّح الكاش ويجدّد التطبيق تلقائيًا.</p>
+        <button id="btnSelfRepair" type="button" class="warn" style="width:100%">🔧 إصلاح وتحديث التطبيق تلقائيًا</button>
+        <div id="repairLog" style="display:none;margin-top:8px;padding:8px 10px;border-radius:10px;background:#07130d;border:1px solid var(--line);font-size:.78rem;line-height:1.8;color:#c9ffd0;text-align:right"></div>
+      </div>
+
+      <div id="ownerWaEdit" class="hide" style="border-top:1px solid var(--line);padding-top:10px;margin-top:4px">
+        <label style="font-size:.8rem;color:var(--mut)">تعديل رقم واتساب الدعم (للأونر فقط):</label>
+        <div class="row" style="margin-top:6px">
+          <input id="inSupportWa" placeholder="201069969955" style="flex:1">
+          <button class="sm" id="btnSaveWa" type="button">حفظ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="installGate" style="display:none;position:fixed;inset:0;z-index:10000;background:linear-gradient(180deg,#0b1d14 0%,#06100c 100%);align-items:center;justify-content:center;padding:18px;text-align:center">
+  <div class="card" style="max-width:380px;width:100%;border-color:var(--neon)">
+    <div style="font-size:2.8rem;margin-bottom:6px">⚽</div>
+    <h2 style="margin:0 0 8px">ثبّت تطبيق «ساكورا» الأول</h2>
+    <p style="color:var(--mut);font-size:.9rem;line-height:1.7;margin:0 0 14px">عشان يشتغل معاك بسرعة وتوصلك إشعارات حجوزاتك فورًا، لازم تثبّت التطبيق على موبايلك (مساحته أقل من 1 ميجا).</p>
+    <button id="btnInstallNow" type="button" style="width:100%;padding:14px;font-size:1rem;margin-bottom:8px">📲 تثبيت التطبيق الآن</button>
+    <p id="installHint" style="font-size:.78rem;color:#c9ffd0;margin:6px 0 10px">لو الزر ما فتحش التثبيت: دوس التلات نقط في كروم فوق ← <b>إضافة إلى الشاشة الرئيسية</b>.</p>
+    <button id="btnSkipInstall" type="button" class="sec sm" style="width:100%">متابعة من المتصفح</button>
+  </div>
+</div>
+
+
+<div id="updateBanner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:10001;background:#62f53a;color:#041a08;padding:10px 14px;font-weight:900;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.45)">
+  🔄 يوجد تحديث جديد للتطبيق — <button id="btnDoUpdate" type="button" style="background:#041a08;color:#62f53a;padding:5px 12px;border-radius:8px;margin-right:6px;box-shadow:none">تحديث الآن</button>
+</div>
+
 <script>
 const KEY='sakora_db_v1';
 const AREAS=['الكل','الحي السادس','الحي الأول','الحي المتميز','الشيخ زايد'];
@@ -344,7 +412,59 @@ $('btnEnter').onclick=()=>{
   user={name:n,phone:ph,role:rolePick,pitchId:rolePick==='pitch_owner'?$('loginPitchSel').value:null};
   localStorage.setItem('sakora_user',JSON.stringify(user));
   $('inPass').value='';
-  start();
+  
+let deferredPrompt=null;
+const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredPrompt=e;
+  if(!isStandalone())$('installGate').style.display='flex';
+});
+setTimeout(()=>{
+  if(!isStandalone()&&!sessionStorage.getItem('sakora_skip_inst')){
+    $('installGate').style.display='flex';
+  }
+  const bi=$('btnInstallNow'),bs=$('btnSkipInstall');
+  if(bi)bi.onclick=async()=>{
+    if(deferredPrompt){
+      deferredPrompt.prompt();
+      try{await deferredPrompt.userChoice}catch(_){}
+      deferredPrompt=null;
+      $('installGate').style.display='none';
+    }else{
+      toast('دوس التلات نقط فوق ← إضافة إلى الشاشة الرئيسية');
+    }
+  };
+  if(bs)bs.onclick=()=>{
+    sessionStorage.setItem('sakora_skip_inst','1');
+    $('installGate').style.display='none';
+  };
+},400);
+
+
+const APP_VERSION='11';
+async function checkAppUpdate(){
+  try{
+    const r=await fetch('./version.txt?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)return;
+    const latest=(await r.text()).trim();
+    if(latest&&latest!==APP_VERSION){
+      const ub=$('updateBanner');if(ub)ub.style.display='block';
+    }
+  }catch(_){}
+}
+setTimeout(()=>{
+  checkAppUpdate();
+  const bu=$('btnDoUpdate');
+  if(bu)bu.onclick=async()=>{
+    try{
+      if('caches' in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}
+      if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}
+    }catch(_){}
+    location.href=location.pathname+'?v='+Date.now();
+  };
+},600);
+
+start();
 };
 $('btnForgotPass').onclick=()=>{
   const ph=$('inPhone').value.trim();
@@ -582,9 +702,9 @@ $('btnOpenSettings').onclick=()=>{
   const isOwner=user&&user.role==='platform_owner';
   $('ownerWaEdit').classList.toggle('hide',!isOwner);
   if(isOwner)$('inSupportWa').value=getSupportWa();
-  $('settingsModal').classList.remove('hide');
+  $('settingsModal').style.display='flex';
 };
-$('btnCloseSettings').onclick=()=>$('settingsModal').classList.add('hide');
+$('btnCloseSettings').onclick=()=>$('settingsModal').style.display='none';
 $('btnSaveWa').onclick=()=>{
   const v=$('inSupportWa').value.trim().replace(/[^0-9]/g,'');
   if(!v)return toast('اكتب الرقم الأول');
@@ -593,19 +713,53 @@ $('btnSaveWa').onclick=()=>{
   toast('تم حفظ رقم واتساب الصيانة ✓');
 };
 $('btnSelfRepair').onclick=async()=>{
+  const logEl=$('repairLog');
+  const addLog=(msg)=>{
+    if(logEl){
+      logEl.style.display='block';
+      logEl.innerHTML+=msg+'<br>';
+    }
+  };
+  if(logEl){logEl.innerHTML='';logEl.style.display='block';}
+  addLog('⏳ جاري بدء الفحص والإصلاح التلقائي...');
   try{
+    // 1. Check and repair corrupted local database
+    try{
+      const raw=localStorage.getItem(KEY);
+      if(raw){
+        const parsed=JSON.parse(raw);
+        if(!parsed||!Array.isArray(parsed.pitches)){
+          localStorage.setItem(KEY,JSON.stringify(initDB()));
+          addLog('✅ تم إصلاح البيانات التالفة وإعادة بنائها.');
+        }else{
+          addLog('✅ قاعدة البيانات المحلية سليمة.');
+        }
+      }else{
+        localStorage.setItem(KEY,JSON.stringify(initDB()));
+        addLog('✅ تم إنشاء البيانات الأساسية.');
+      }
+    }catch(_){
+      localStorage.setItem(KEY,JSON.stringify(initDB()));
+      addLog('✅ تم إصلاح ملف البيانات التالف تلقائيًا.');
+    }
+    // 2. Clear old caches
     if('caches' in window){
       const ks=await caches.keys();
       await Promise.all(ks.map(k=>caches.delete(k)));
+      addLog('✅ تم مسح الكاش القديم ('+ks.length+').');
     }
+    // 3. Reset service workers
     if('serviceWorker' in navigator){
       const rs=await navigator.serviceWorker.getRegistrations();
       await Promise.all(rs.map(r=>r.unregister()));
+      addLog('✅ تم تحديث نظام التشغيل الداخلي.');
     }
-    toast('تم إصلاح الكاش — جاري إعادة تشغيل التطبيق ✓');
-    setTimeout(()=>location.reload(),700);
+    addLog('🚀 تم الإصلاح بالكامل — جاري إعادة التشغيل...');
+    toast('تم إصلاح التطبيق بالكامل ✓');
+    setTimeout(()=>location.reload(),1400);
   }catch(_){
-    location.reload();
+    addLog('⚠️ جاري إعادة تشغيل التطبيق بالقوة...');
+    setTimeout(()=>location.reload(),900);
   }
 };
 
@@ -624,33 +778,7 @@ function start(){
 start();
 </script>
 
-<div id="settingsModal" class="hide" style="position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px">
-  <div class="card" style="width:100%;max-width:420px;margin:0">
-    <div class="row" style="justify-content:space-between;margin-bottom:10px">
-      <h3 style="margin:0">⚙️ الإعدادات والدعم الفني</h3>
-      <button class="sm sec" id="btnCloseSettings">✕</button>
-    </div>
 
-    <div style="display:grid;gap:8px">
-      <button id="btnCopyAppLink" type="button">📲 نسخ / مشاركة رابط التطبيق لزملائك</button>
-      <a id="waSupportLink" target="_blank" style="text-decoration:none">
-        <button type="button" class="sec" style="width:100%;background:#128c7e;color:#fff;border:0">💬 واتساب الصيانة والدعم (01069969955)</button>
-      </a>
-
-      <div style="border-top:1px solid var(--line);padding-top:10px;margin-top:4px">
-        <strong style="font-size:.88rem;color:#c9ffd0">🛠️ الصيانة الذاتية (إصلاح تلقائي للتطبيق)</strong>
-        <p style="font-size:.78rem;color:var(--mut);margin:4px 0 8px">لو حصل أي تهنيج أو الشاشة ما بتتحدثش، دوس الزر ده هيصلّح الكاش ويجدّد التطبيق تلقائيًا.</p>
-        <button id="btnSelfRepair" type="button" class="warn" style="width:100%">🔧 إصلاح وتحديث التطبيق تلقائيًا</button>
-      </div>
-
-      <div id="ownerWaEdit" class="hide" style="border-top:1px solid var(--line);padding-top:10px;margin-top:4px">
-        <label style="font-size:.8rem;color:var(--mut)">تعديل رقم واتساب الدعم (للأونر فقط):</label>
-        <div class="row" style="margin-top:6px">
-          <input id="inSupportWa" placeholder="201069969955" style="flex:1">
-          <button class="sm" id="btnSaveWa" type="button">حفظ</button>
-        </div>
-      </div>
-    </div>
   </div>
 </div>
 
