@@ -107,8 +107,10 @@ nav.tabs button.center{transform:translateY(-10px);background:var(--neon);color:
     </div>
     <div style="display:grid;gap:8px;text-align:right">
       <input id="inName" placeholder="الاسم">
-      <input id="inPhone" type="tel" placeholder="رقم الموبايل">
-      <button type="button" id="btnEnter" style="padding:13px;font-size:1rem">دخول الآن</button>
+      <input id="inPhone" type="tel" placeholder="رقم الموبايل (عليه واتساب)">
+      <input id="inPass" type="password" placeholder="كلمة المرور / الكود السري (إجباري)">
+      <button type="button" id="btnEnter" style="padding:13px;font-size:1rem">دخول آمن الآن</button>
+      <button type="button" id="btnForgotPass" class="sec sm" style="width:100%">🔑 نسيت الباسورد؟ (إرسال على واتساب)</button>
     </div>
   </div>
 </div>
@@ -256,18 +258,49 @@ function fillLoginPitches(){
 $('rPlayer').onclick=()=>{rolePick='player';$('rPlayer').className='';$('rPitch').className='sec';$('rOwner').className='sec';$('pitchPickWrap').classList.add('hide')};
 $('rPitch').onclick=()=>{rolePick='pitch_owner';$('rPitch').className='';$('rPlayer').className='sec';$('rOwner').className='sec';$('pitchPickWrap').classList.remove('hide');fillLoginPitches()};
 $('rOwner').onclick=()=>{rolePick='platform_owner';$('rOwner').className='';$('rPlayer').className='sec';$('rPitch').className='sec';$('pitchPickWrap').classList.add('hide')};
+const getOwnerPass=()=>localStorage.getItem('sakora_owner_pass')||'202699';
+const getPlayers=()=>JSON.parse(localStorage.getItem('sakora_players')||'{}');
+const savePlayers=p=>localStorage.setItem('sakora_players',JSON.stringify(p));
+
 $('btnEnter').onclick=()=>{
-  const n=$('inName').value.trim(),ph=$('inPhone').value.trim();
-  if(!n||!ph)return toast('اكتب اسمك ورقم موبايلك');
-  if(rolePick==='pitch_owner'){
+  const n=$('inName').value.trim(),ph=$('inPhone').value.trim(),pw=($('inPass').value||'').trim();
+  if(!n||!ph||!pw)return toast('❌ اكتب الاسم ورقم الموبايل والباسورد (كلهم إجباري)');
+
+  if(rolePick==='platform_owner'){
+    if(pw!==getOwnerPass()){
+      return toast('🚫 باسورد الأونر غلط! ممنوع الدخول.');
+    }
+  }else if(rolePick==='pitch_owner'){
     const pid=$('loginPitchSel').value;
     const pp=DB.pitches.find(x=>x.id===pid);
-    const code=($('loginRoomCode').value||'').trim();
-    if(pp&&pp.roomCode&&code!==String(pp.roomCode)){return toast('❌ كود الغرفة غلط — ارجع للأونر')}
+    const code=($('loginRoomCode').value||pw).trim();
+    const expected=(pp&&pp.roomCode)?String(pp.roomCode):'';
+    if(!expected||code!==expected){
+      return toast('🚫 كود الغرفة غلط! ارجع للأونر لاستلام الكود الصحيح.');
+    }
+  }else{
+    const players=getPlayers();
+    if(players[ph]){
+      if(players[ph].pass!==pw){
+        return toast('🚫 الباسورد غلط لهذا الرقم!');
+      }
+    }else{
+      if(pw.length<4)return toast('اختار باسورد 4 أرقام أو حروف على الأقل');
+      players[ph]={name:n,phone:ph,pass:pw};
+      savePlayers(players);
+    }
   }
   user={name:n,phone:ph,role:rolePick,pitchId:rolePick==='pitch_owner'?$('loginPitchSel').value:null};
   localStorage.setItem('sakora_user',JSON.stringify(user));
+  $('inPass').value='';
   start();
+};
+$('btnForgotPass').onclick=()=>{
+  const ph=$('inPhone').value.trim();
+  if(!ph)return toast('اكتب رقم موبايلك الأول');
+  const wa=getSupportWa().replace(/[^0-9]/g,'');
+  const txt=encodeURIComponent('مرحباً دعم ساكورا، نسيت الباسورد بتاعي. رقمي: '+ph+' — الاسم: '+($('inName').value||'غير مكتوب'));
+  window.open('https://wa.me/'+wa+'?text='+txt,'_blank');
 };
 $('btnSwitch').onclick=()=>{localStorage.removeItem('sakora_user');user=null;start()};
 
@@ -532,6 +565,8 @@ function start(){
   if(!user)return;
   $('roleBadge').textContent=user.role==='platform_owner'?'أونر':(user.role==='pitch_owner'?'صاحب ملعب':'لاعب');
   $('navAdmin').classList.toggle('hide',user.role!=='platform_owner');
+  const navRoomBtn=document.querySelector('nav.tabs button[data-v="vRoom"]');
+  if(navRoomBtn)navRoomBtn.classList.toggle('hide',user.role==='player');
   if(!$('bDate').value)$('bDate').value=new Date().toISOString().slice(0,10);
   go('vHome');
 }
