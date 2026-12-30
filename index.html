@@ -104,7 +104,7 @@ try {
   <div class="brand"><span class="dot"></span> ساكورا <span class="badge" id="roleBadge">لاعب</span></div>
   <div class="row" style="gap:6px">
     <button class="sm sec" id="btnShareApp" title="شارك التطبيق">📲 مشاركة</button>
-    <button class="sm sec" id="btnOpenSettings" onclick="document.getElementById('settingsModal').style.display='flex'" title="الإعدادات والصيانة">⚙️</button>
+    <button class="sm sec hide" id="btnOpenSettings" onclick="document.getElementById('settingsModal').style.display='flex'" title="الإعدادات والصيانة">⚙️</button>
     <button class="sm sec" id="btnSwitch">خروج</button>
   </div>
 </header>
@@ -504,11 +504,7 @@ function renderHome(){
       </div>`;
     w.append(d);
   });
-  const aw=$('roomAudit');
-  if(aw){
-    const al=(DB.audit||[]).filter(x=>x.pitchId===p.id);
-    aw.innerHTML=al.length?al.map(x=>`<div class="item-row"><div><b>${x.action}</b> — ${x.player} (${x.slot})<div style="font-size:.76rem;color:var(--mut)">بواسطة: <b>${x.byName}</b> (${x.byRole}) • ${x.when}</div></div></div>`).join(''):'<p style="color:var(--mut);font-size:.82rem">لسه مفيش معاملات متسجلة في الغرفة دي.</p>';
-  }
+
 }
 window.setArea=a=>{selArea=a;renderHome()};
 window.setAmen=a=>{selAmen=a;renderHome()};
@@ -593,6 +589,12 @@ function renderRoom(){
       <div class="row">${b.status!=='ok'?`<button class="sm" onclick="actBook('${b.id}','ok')">✓ تأكيد</button>`:''}<button class="sm red" onclick="actBook('${b.id}','del')">إلغاء</button></div>`;
     w.append(d);
   });
+  const aw=$('roomAudit');
+  if(aw){
+    const pid=roomPitchId||(user&&user.pitchId)||(DB.pitches[0]&&DB.pitches[0].id);
+    const al=(DB.audit||[]).filter(x=>!pid||x.pitchId===pid);
+    aw.innerHTML=al.length?al.map(x=>`<div class="item-row"><div><b>${x.action}</b> — ${x.player} (${x.slot})<div style="font-size:.76rem;color:var(--mut)">بواسطة: <b>${x.byName}</b> (${x.byRole}) • ${x.when}</div></div></div>`).join(''):'<p style="color:var(--mut);font-size:.82rem">لسه مفيش معاملات متسجلة في الغرفة دي.</p>';
+  }
 }
 window.actBook=(id,act)=>{
   if(!DB.audit)DB.audit=[];
@@ -770,6 +772,7 @@ function start(){
   if(!user)return;
   $('roleBadge').textContent=user.role==='platform_owner'?'أونر':(user.role==='pitch_owner'?'صاحب ملعب':'لاعب');
   $('navAdmin').classList.toggle('hide',user.role!=='platform_owner');
+  if($('btnOpenSettings'))$('btnOpenSettings').classList.toggle('hide',user.role!=='platform_owner');
   const navRoomBtn=document.querySelector('nav.tabs button[data-v="vRoom"]');
   if(navRoomBtn)navRoomBtn.classList.toggle('hide',user.role==='player');
   if(!$('bDate').value)$('bDate').value=new Date().toISOString().slice(0,10);
