@@ -97,6 +97,8 @@ try {
   console.warn("Firebase init skipped:", e);
 }
 </script>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#62f53a">
 </head>
 <body>
 
@@ -332,7 +334,7 @@ const initDB=()=>({
   bookings:[]
 });
 let DB=JSON.parse(localStorage.getItem(KEY)||'null')||initDB();
-const save=()=>localStorage.setItem(KEY,JSON.stringify(DB));
+const save=()=>localStorage.setItem(KEY,JSON.stringify(DB));if(window.sakoraPushCloud)window.sakoraPushCloud(DB);
 let user=JSON.parse(localStorage.getItem('sakora_user')||'null');
 let rolePick='player',selArea='الكل',selAmen='الكل',selPitch=DB.pitches[0].id,pickedHour=null,ownerViewPitch=DB.pitches[0].id;
 const $=id=>document.getElementById(id);
@@ -785,5 +787,48 @@ start();
   </div>
 </div>
 
+
+<script>
+// Register Service Worker for real Android/Chrome Install
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+// Live Cloud Sync helper with sakora-848f3 Firestore (falls back safely to localStorage)
+(function() {
+  const SYNC_DOC = 'main';
+  window.sakoraPushCloud = function(dbObj) {
+    try {
+      if (window.sakoraCloudDb && dbObj) {
+        window.sakoraCloudDb.collection('app_state').doc(SYNC_DOC).set(
+          Object.assign({}, dbObj, { updatedAt: Date.now() }),
+          { merge: true }
+        ).catch(() => {});
+      }
+    } catch (_) {}
+  };
+  try {
+    if (window.sakoraCloudDb) {
+      window.sakoraCloudDb.collection('app_state').doc(SYNC_DOC).onSnapshot((snap) => {
+        if (snap && snap.exists && typeof KEY !== 'undefined') {
+          const remote = snap.data();
+          if (remote && Array.isArray(remote.pitches)) {
+            try {
+              localStorage.setItem(KEY, JSON.stringify(remote));
+              if (typeof DB !== 'undefined') {
+                DB = remote;
+                if (typeof renderHome === 'function') renderHome();
+                if (typeof renderRoom === 'function') renderRoom();
+              }
+            } catch (_) {}
+          }
+        }
+      }, () => {});
+    }
+  } catch (_) {}
+})();
+</script>
 </body>
 </html>
