@@ -1070,5 +1070,46 @@ window.addEventListener('load', () => {
   setTimeout(() => { renderMalaby(); }, 500);
 });
 </script>
+
+<script>
+window.renderRatePicker = function() {
+  const sel = document.getElementById('ratePitchSel');
+  const sum = document.getElementById('rateSummary');
+  if (!sel || typeof DB === 'undefined' || !Array.isArray(DB.pitches)) return;
+  const cur = sel.value;
+  sel.innerHTML = DB.pitches.map(p => `<option value="${p.id}">${p.name} (${p.rating || 5} ⭐)</option>`).join('');
+  if (cur && DB.pitches.some(p => p.id === cur)) sel.value = cur;
+  const p = DB.pitches.find(x => x.id === sel.value) || DB.pitches[0];
+  if (sum && p) {
+    const cnt = (p.ratings && p.ratings.length) ? p.ratings.length : 0;
+    sum.textContent = cnt ? `التقييم الحالي: ${p.rating} ⭐ من ${cnt} تقييم حقيقي` : `لسه مفيش تقييمات جديدة — كن أول لاعب يقيّم «${p.name}»!`;
+  }
+};
+
+window.submitPitchRating = function(stars) {
+  const sel = document.getElementById('ratePitchSel');
+  if (!sel || typeof DB === 'undefined') return;
+  const p = DB.pitches.find(x => x.id === sel.value);
+  if (!p) return;
+  if (!Array.isArray(p.ratings)) p.ratings = [];
+  const voter = (user && user.phone) || (user && user.name) || 'guest';
+  const existing = p.ratings.find(r => r.voter === voter);
+  if (existing) existing.stars = stars;
+  else p.ratings.push({ voter, stars });
+  const avg = p.ratings.reduce((a, b) => a + b.stars, 0) / p.ratings.length;
+  p.rating = Math.round(avg * 10) / 10;
+  if (typeof save === 'function') save();
+  if (typeof renderHome === 'function') renderHome();
+  renderRatePicker();
+  if (typeof toast === 'function') toast(`تم تسجيل تقييمك (${stars} ⭐) لملعب ${p.name} ✓`);
+};
+
+document.addEventListener('change', (e) => {
+  if (e.target && e.target.id === 'ratePitchSel') renderRatePicker();
+});
+window.addEventListener('load', () => {
+  setTimeout(() => { renderRatePicker(); }, 550);
+});
+</script>
 </body>
 </html>
