@@ -202,14 +202,20 @@ try {
   <section id="vAdmin" class="hide">
     <div class="card">
       <h3>👑 إدارة ملاعب وشركاء ساكورا</h3>
+      <div class="card" style="margin:8px 0 12px;border-color:var(--neon);background:#08170f">
+        <h3 style="margin:0 0 6px;font-size:.98rem">✏️ تعديل الملاعب وأصحابها ومواعيدها</h3>
+        <p style="font-size:.78rem;color:var(--mut);margin:0 0 8px">عدّل اسم الملعب، المنطقة (كتابة حرة)، الأسعار، بيانات صاحبه، كود الغرفة، أو مواعيد العمل — واحفظ فورًا.</p>
+        <div id="ownerPitchEditorList" style="display:grid;gap:10px"></div>
+      </div>
       <div style="display:grid;gap:8px">
         <input id="npName" placeholder="اسم الملعب الجديد (مثال: ملعب النجوم)">
-        <select id="npArea">
-          <option value="الحي السادس">الحي السادس</option>
-          <option value="الحي الأول">الحي الأول</option>
-          <option value="الحي المتميز">الحي المتميز</option>
-          <option value="الشيخ زايد">الشيخ زايد</option>
-        </select>
+        <input id="npArea" list="areaSuggest" placeholder="اكتب المنطقة أو الموقع">
+        <datalist id="areaSuggest">
+          <option value="الحي السادس"></option>
+          <option value="الحي الأول"></option>
+          <option value="الحي المتميز"></option>
+          <option value="الشيخ زايد"></option>
+        </datalist>
         <div class="grid2">
           <input id="npDay" type="number" placeholder="سعر الصبح" value="150">
           <input id="npNight" type="number" placeholder="سعر بالليل" value="250">
@@ -824,6 +830,7 @@ if ('serviceWorker' in navigator) {
               if (typeof DB !== 'undefined') {
                 DB = remote;
                 if (typeof renderHome === 'function') renderHome();
+  if (typeof renderOwnerPitchEditor === 'function') renderOwnerPitchEditor();
                 if (typeof renderRoom === 'function') renderRoom();
               }
             } catch (_) {}
@@ -893,7 +900,10 @@ window.saveOwnerPitch = function(idx) {
 // Auto-render editor whenever Owner opens vAdmin
 document.addEventListener('click', (e) => {
   const b = e.target && e.target.closest && e.target.closest('button[data-v="vAdmin"]');
-  if (b) setTimeout(() => { if (window.renderOwnerPitchEditor) window.renderOwnerPitchEditor(); }, 120);
+  if (b) setTimeout(() => { if (window.renderOwnerPitchEditor) window.renderOwnerPitchEditor(); }, 60);
+});
+window.addEventListener('load', () => { setTimeout(() => { if (window.renderOwnerPitchEditor) window.renderOwnerPitchEditor(); }, 400); });
+document.addEventListener('nop', () => {
 });
 </script>
 </body>
