@@ -836,6 +836,7 @@ if ('serviceWorker' in navigator) {
                 if (typeof renderHome === 'function') renderHome();
   if (typeof renderOwnerPitchEditor === 'function') renderOwnerPitchEditor();
                 if (typeof renderRoom === 'function') renderRoom();
+                if (typeof renderMalaby === 'function') renderMalaby();
               }
             } catch (_) {}
           }
@@ -990,6 +991,83 @@ window.addEventListener('load', () => {
     renderOpenMatches();
     renderOwnerSuggestions();
   }, 500);
+});
+</script>
+
+<script>
+window.isMalabyAdmin = function() {
+  return !!(user && (user.role === 'platform_owner' || user.role === 'pitch_owner' || user.role === 'pitch_staff'));
+};
+
+window.renderMalaby = function() {
+  const wrap = document.getElementById('malabyMessages');
+  if (!wrap || typeof DB === 'undefined') return;
+  if (!DB.malabyChat) DB.malabyChat = [];
+  const locked = !!DB.malabyLocked;
+  const admin = isMalabyAdmin();
+
+  const lockBtn = document.getElementById('btnToggleMalabyLock');
+  if (lockBtn) {
+    lockBtn.classList.toggle('hide', !admin);
+    lockBtn.textContent = locked ? '🔓 فتح الدردشة للجميع' : '🔒 قفل الدردشة';
+    lockBtn.className = locked ? 'sm' : 'sm warn';
+  }
+  const banner = document.getElementById('malabyLockBanner');
+  if (banner) banner.classList.toggle('hide', !(locked && !admin));
+
+  const inp = document.getElementById('malabyInput');
+  const sendBtn = document.getElementById('btnSendMalaby');
+  if (inp) inp.disabled = (locked && !admin);
+  if (sendBtn) sendBtn.disabled = (locked && !admin);
+
+  const st = document.getElementById('malabyStatus');
+  if (st) {
+    st.textContent = locked ? '🔒 الدردشة مغلقة — الأونر وأصحاب الملاعب فقط يكتبوا' : '🟢 الدردشة مفتوحة لكل اللاعبين';
+  }
+
+  if (!DB.malabyChat.length) {
+    wrap.innerHTML = '<div style="color:var(--mut);font-size:.8rem;text-align:center;padding:10px">أهلاً بيك في جروب «ملعبي»! اكتب لو ناقصك لاعب أو عايز تنضم لماتش.</div>';
+    return;
+  }
+  wrap.innerHTML = DB.malabyChat.map((m) => `
+    <div style="background:#0e2418;border:1px solid var(--line);border-radius:10px;padding:7px 10px">
+      <div style="font-size:.74rem;color:#62f53a;font-weight:700">${m.roleLabel || 'لاعب'} • ${m.name || 'عضو'} <span style="color:var(--mut);font-weight:400">(${m.time || ''})</span></div>
+      <div style="font-size:.88rem;color:#fff;margin-top:2px;line-height:1.5">${m.text}</div>
+    </div>
+  `).join('');
+  wrap.scrollTop = wrap.scrollHeight;
+};
+
+window.toggleMalabyLock = function() {
+  if (!isMalabyAdmin()) return toast && toast('مفتاح الدردشة للأونر وأصحاب الملاعب فقط');
+  DB.malabyLocked = !DB.malabyLocked;
+  if (typeof save === 'function') save();
+  renderMalaby();
+  if (typeof toast === 'function') toast(DB.malabyLocked ? '🔒 تم قفل دردشة «ملعبي»' : '🔓 تم فتح دردشة «ملعبي» للجميع');
+};
+
+window.sendMalabyMsg = function() {
+  const inp = document.getElementById('malabyInput');
+  const txt = (inp && inp.value || '').trim();
+  if (!txt) return;
+  const admin = isMalabyAdmin();
+  if (DB.malabyLocked && !admin) return toast && toast('الدردشة مغلقة حاليًا من قِبل الإدارة');
+  if (!DB.malabyChat) DB.malabyChat = [];
+  const roleLabel = user && user.role === 'platform_owner' ? '👑 الأونر' : (user && user.role === 'pitch_owner' ? '🏟️ صاحب ملعب' : '⚽ لاعب');
+  DB.malabyChat.push({
+    name: (user && user.name) || 'لاعب',
+    roleLabel,
+    text: txt.replace(/</g, '&lt;').replace(/>/g, '&gt;'),
+    time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+  });
+  if (DB.malabyChat.length > 200) DB.malabyChat = DB.malabyChat.slice(-200);
+  inp.value = '';
+  if (typeof save === 'function') save();
+  renderMalaby();
+};
+
+window.addEventListener('load', () => {
+  setTimeout(() => { renderMalaby(); }, 500);
 });
 </script>
 </body>
