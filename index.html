@@ -207,6 +207,10 @@ try {
         <p style="font-size:.78rem;color:var(--mut);margin:0 0 8px">عدّل اسم الملعب، المنطقة (كتابة حرة)، الأسعار، بيانات صاحبه، كود الغرفة، أو مواعيد العمل — واحفظ فورًا.</p>
         <div id="ownerPitchEditorList" style="display:grid;gap:10px"></div>
       </div>
+      <div class="card" style="margin:8px 0 12px;background:#0a1c13">
+        <h3 style="margin:0 0 6px;font-size:.95rem">📩 طلبات واقتراحات الملاعب الجديدة</h3>
+        <div id="ownerSuggestionsList" style="display:grid;gap:6px"></div>
+      </div>
       <div style="display:grid;gap:8px">
         <input id="npName" placeholder="اسم الملعب الجديد (مثال: ملعب النجوم)">
         <input id="npArea" list="areaSuggest" placeholder="اكتب المنطقة أو الموقع">
@@ -904,6 +908,88 @@ document.addEventListener('click', (e) => {
 });
 window.addEventListener('load', () => { setTimeout(() => { if (window.renderOwnerPitchEditor) window.renderOwnerPitchEditor(); }, 400); });
 document.addEventListener('nop', () => {
+});
+</script>
+
+<script>
+window.renderOpenMatches = function() {
+  const wrap = document.getElementById('openMatchesList');
+  if (!wrap || typeof DB === 'undefined') return;
+  const list = DB.openMatches || [];
+  if (!list.length) {
+    wrap.innerHTML = '<p style="color:var(--mut);font-size:.8rem;margin:0">لسه مفيش ماتشات مفتوحة دلوقتي — كن أول واحد ينشر ماتشه!</p>';
+    return;
+  }
+  wrap.innerHTML = list.map((m, i) => `
+    <div style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#0a1c13;display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <div>
+        <strong style="font-size:.86rem">${m.pitch}</strong>
+        <div style="font-size:.76rem;color:var(--mut)">${m.when} • مطلوب: <b style="color:#62f53a">${m.need}</b> لاعب • بواسطة: ${m.by || 'لاعب'}</div>
+      </div>
+      <button class="sm" type="button" onclick="joinOpenMatch(${i})" ${m.need<=0?'disabled':''}>${m.need>0?'انضم ✓':'اكتمل'}</button>
+    </div>
+  `).join('');
+};
+
+window.addOpenMatch = function() {
+  const pitch = (document.getElementById('omPitch')||{}).value?.trim();
+  const when = (document.getElementById('omWhen')||{}).value?.trim() || 'النهارده';
+  const need = Math.max(1, parseInt((document.getElementById('omNeed')||{}).value, 10) || 1);
+  if (!pitch) return toast && toast('اكتب اسم الملعب الأول');
+  if (!DB.openMatches) DB.openMatches = [];
+  DB.openMatches.unshift({ pitch, when, need, by: (user && user.name) || 'لاعب', phone: (user && user.phone) || '' });
+  document.getElementById('omPitch').value = '';
+  document.getElementById('omWhen').value = '';
+  if (typeof save === 'function') save();
+  renderOpenMatches();
+  if (typeof toast === 'function') toast('تم نشر الماتش المفتوح لكل اللاعبين ✓');
+};
+
+window.joinOpenMatch = function(i) {
+  if (!DB.openMatches || !DB.openMatches[i]) return;
+  if (DB.openMatches[i].need <= 0) return;
+  DB.openMatches[i].need -= 1;
+  if (typeof save === 'function') save();
+  renderOpenMatches();
+  if (typeof toast === 'function') toast('تم تسجيل انضمامك للماتش ✓');
+};
+
+window.addPitchSuggestion = function() {
+  const name = (document.getElementById('sgName')||{}).value?.trim();
+  const area = (document.getElementById('sgArea')||{}).value?.trim();
+  const phone = (document.getElementById('sgPhone')||{}).value?.trim();
+  if (!name) return toast && toast('اكتب اسم الملعب الأول');
+  if (!DB.pitchSuggestions) DB.pitchSuggestions = [];
+  DB.pitchSuggestions.unshift({ name, area, phone, by: (user && user.name) || 'زائر', when: new Date().toLocaleString('ar-EG') });
+  document.getElementById('sgName').value = '';
+  document.getElementById('sgArea').value = '';
+  document.getElementById('sgPhone').value = '';
+  if (typeof save === 'function') save();
+  renderOwnerSuggestions();
+  if (typeof toast === 'function') toast('تم إرسال اقتراح الملعب للأونر ✓');
+};
+
+window.renderOwnerSuggestions = function() {
+  const wrap = document.getElementById('ownerSuggestionsList');
+  if (!wrap || typeof DB === 'undefined') return;
+  const list = DB.pitchSuggestions || [];
+  if (!list.length) {
+    wrap.innerHTML = '<p style="color:var(--mut);font-size:.78rem;margin:0">مفيش اقتراحات ملاعب جديدة حاليًا.</p>';
+    return;
+  }
+  wrap.innerHTML = list.map((s) => `
+    <div style="border:1px solid var(--line);border-radius:10px;padding:8px;font-size:.8rem">
+      <b>${s.name}</b> — ${s.area || 'بدون منطقة'}<br>
+      <span style="color:var(--mut)">تواصل: ${s.phone || '-'} • مرسل من: ${s.by} • ${s.when}</span>
+    </div>
+  `).join('');
+};
+
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    renderOpenMatches();
+    renderOwnerSuggestions();
+  }, 500);
 });
 </script>
 </body>
