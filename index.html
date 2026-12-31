@@ -834,5 +834,67 @@ if ('serviceWorker' in navigator) {
   } catch (_) {}
 })();
 </script>
+
+<script>
+window.renderOwnerPitchEditor = function() {
+  const wrap = document.getElementById('ownerPitchEditorList');
+  if (!wrap || typeof DB === 'undefined' || !Array.isArray(DB.pitches)) return;
+  if (!user || user.role !== 'platform_owner') { wrap.innerHTML = ''; return; }
+  wrap.innerHTML = DB.pitches.map((p, idx) => `
+    <div style="border:1px solid var(--line);border-radius:12px;padding:10px;background:#0a1c13;display:grid;gap:6px">
+      <strong style="color:#c9ffd0;font-size:.88rem">🏟️ ${p.name || 'ملعب'}</strong>
+      <input id="epName_${idx}" value="${(p.name||'').replace(/"/g,'&quot;')}" placeholder="اسم الملعب">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <input id="epArea_${idx}" value="${(p.area||'').replace(/"/g,'&quot;')}" placeholder="المنطقة">
+        <input id="epCode_${idx}" value="${(p.roomCode||'').replace(/"/g,'&quot;')}" placeholder="كود الغرفة السري">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <input id="epDay_${idx}" type="number" value="${p.day||150}" placeholder="سعر الصبح">
+        <input id="epNight_${idx}" type="number" value="${p.night||250}" placeholder="سعر الليل">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <input id="epOwnerName_${idx}" value="${(p.ownerName||'').replace(/"/g,'&quot;')}" placeholder="اسم مالك الملعب">
+        <input id="epOwnerPhone_${idx}" value="${(p.ownerPhone||'').replace(/"/g,'&quot;')}" placeholder="رقم مالك الملعب">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <input id="epStartH_${idx}" type="number" min="0" max="23" value="${p.startHour!=null?p.startHour:10}" placeholder="بداية العمل (مثلاً 10)">
+        <input id="epEndH_${idx}" type="number" min="1" max="24" value="${p.endHour!=null?p.endHour:23}" placeholder="نهاية العمل (مثلاً 23)">
+      </div>
+      <input id="epImg_${idx}" value="${(p.img||'').replace(/"/g,'&quot;')}" placeholder="رابط صورة الملعب">
+      <input id="epMap_${idx}" value="${(p.map||'').replace(/"/g,'&quot;')}" placeholder="رابط خريطة جوجل">
+      <button type="button" onclick="saveOwnerPitch(${idx})" style="width:100%">💾 حفظ تعديلات الملعب</button>
+    </div>
+  `).join('');
+};
+
+window.saveOwnerPitch = function(idx) {
+  if (!user || user.role !== 'platform_owner') return;
+  const p = DB.pitches[idx];
+  if (!p) return;
+  const g = (id) => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+  p.name = g('epName_' + idx) || p.name;
+  p.area = g('epArea_' + idx) || p.area;
+  p.roomCode = g('epCode_' + idx) || p.roomCode;
+  p.day = parseInt(g('epDay_' + idx), 10) || p.day;
+  p.night = parseInt(g('epNight_' + idx), 10) || p.night;
+  p.ownerName = g('epOwnerName_' + idx);
+  p.ownerPhone = g('epOwnerPhone_' + idx);
+  p.startHour = Math.max(0, Math.min(23, parseInt(g('epStartH_' + idx), 10) || 10));
+  p.endHour = Math.max(1, Math.min(24, parseInt(g('epEndH_' + idx), 10) || 23));
+  if (g('epImg_' + idx)) p.img = g('epImg_' + idx);
+  if (g('epMap_' + idx)) p.map = g('epMap_' + idx);
+  if (typeof save === 'function') save();
+  if (typeof renderHome === 'function') renderHome();
+  if (typeof renderRoom === 'function') renderRoom();
+  if (typeof renderConsult === 'function') renderConsult();
+  if (typeof toast === 'function') toast('تم حفظ تعديلات الملعب ومزامنتها ✓');
+};
+
+// Auto-render editor whenever Owner opens vAdmin
+document.addEventListener('click', (e) => {
+  const b = e.target && e.target.closest && e.target.closest('button[data-v="vAdmin"]');
+  if (b) setTimeout(() => { if (window.renderOwnerPitchEditor) window.renderOwnerPitchEditor(); }, 120);
+});
+</script>
 </body>
 </html>
