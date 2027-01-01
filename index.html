@@ -148,36 +148,6 @@ try {
       <div id="homePitches"></div>
     </div>
 
-    <div class="card" id="malabyGroupCard" style="margin-top:12px;border-color:#62f53a;background:#08170f">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
-        <div>
-          <h3 style="margin:0">💬 جروب «ملعبي» (كل اللاعبين)</h3>
-          <div id="malabyStatus" style="font-size:.76rem;color:#c9ffd0">كل لاعب بيسجّل بينضم تلقائيًا للجروب</div>
-        </div>
-        <button id="btnToggleMalabyLock" class="sm warn hide" type="button" onclick="toggleMalabyLock()">🔒 قفل الدردشة</button>
-      </div>
-      <div id="malabyMessages" style="max-height:260px;overflow-y:auto;display:grid;gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px;background:#050f0a;margin-bottom:8px"></div>
-      <div id="malabyLockBanner" class="hide" style="padding:8px;border-radius:8px;background:rgba(255,80,80,.14);color:#ffb3b3;font-size:.8rem;text-align:center;margin-bottom:8px">🔒 الدردشة مغلقة حاليًا من قِبل الإدارة — تقدر تتابع الرسايل فقط.</div>
-      <div style="display:flex;gap:6px">
-        <input id="malabyInput" placeholder="اكتب رسالتك (مثلاً: ناقصين واحد في الأبطال 8 م!)" style="flex:1">
-        <button id="btnSendMalaby" class="sm" type="button" onclick="sendMalabyMsg()">إرسال</button>
-      </div>
-    </div>
-
-    <div class="card" id="ratePitchCard" style="margin-top:12px">
-      <h3 style="margin:0 0 6px">⭐ قيّم الملعب اللي لعبت فيه</h3>
-      <p style="font-size:.78rem;color:var(--mut);margin:0 0 8px">اختار الملعب ودوس عدد النجوم — المتوسط بيتحدّث تلقائيًا قدام كل اللاعبين.</p>
-      <select id="ratePitchSel" style="width:100%;margin-bottom:8px"></select>
-      <div id="starPicker" style="display:flex;justify-content:center;gap:6px;margin:6px 0;flex-wrap:wrap">
-        <button type="button" class="sm sec" onclick="submitPitchRating(1)">⭐1</button>
-        <button type="button" class="sm sec" onclick="submitPitchRating(2)">⭐2</button>
-        <button type="button" class="sm sec" onclick="submitPitchRating(3)">⭐3</button>
-        <button type="button" class="sm sec" onclick="submitPitchRating(4)">⭐4</button>
-        <button type="button" class="sm" onclick="submitPitchRating(5)">⭐5</button>
-      </div>
-      <div id="rateSummary" style="font-size:.8rem;color:#c9ffd0;text-align:center"></div>
-    </div>
-
     <div class="card" style="margin-top:12px">
       <h3 style="margin:0 0 6px">🤝 ماتشات مفتوحة (كمّل فريقك)</h3>
       <p style="font-size:.78rem;color:var(--mut);margin:0 0 8px">حجزت وناقصك لعيبة؟ انشر ماتشك وأي لاعب قريب ينضم فورًا.</p>
@@ -234,6 +204,22 @@ try {
       </div>
       <div class="seats" id="seatGrid"></div>
       <button id="btnConfirmBook" style="width:100%;padding:14px;font-size:1.02rem;margin-top:6px">احجز الآن</button>
+    </div>
+
+    <div class="card" id="ratePitchCard" style="margin-top:12px">
+      <h3 style="margin:0 0 6px">⭐ قيّم الملعب ده</h3>
+      <p style="font-size:.78rem;color:var(--mut);margin:0 0 8px">دوس عدد النجوم — المتوسط بيتحدّث تلقائيًا قدام كل اللاعبين.</p>
+      <select id="ratePitchSel" style="width:100%;margin-bottom:8px"></select>
+      <div id="starPicker" style="display:flex;justify-content:center;gap:6px;margin:6px 0;flex-wrap:wrap">
+        <button type="button" class="sm sec" onclick="submitPitchRating(1)">⭐1</button>
+        <button type="button" class="sm sec" onclick="submitPitchRating(2)">⭐2</button>
+        <button type="button" class="sm sec" onclick="submitPitchRating(3)">⭐3</button>
+        <button type="button" class="sm sec" onclick="submitPitchRating(4)">⭐4</button>
+        <button type="button" class="sm" onclick="submitPitchRating(5)">⭐5</button>
+      </div>
+      <div id="rateSummary" style="font-size:.8rem;color:#c9ffd0;text-align:center"></div>
+    </div>
+    <div>
     </div>
   </section>
 
@@ -333,12 +319,30 @@ try {
     </div>
   </section>
 
+  <section id="vMalaby" class="hide">
+    <div class="card" id="malabyGroupCard" style="border-color:#62f53a;background:#08170f">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+        <div>
+          <h3 style="margin:0">💬 جروب «ملعبي» (كل اللاعبين)</h3>
+          <div id="malabyStatus" style="font-size:.76rem;color:#c9ffd0">كل لاعب بيسجّل بينضم تلقائيًا للجروب</div>
+        </div>
+        <button id="btnToggleMalabyLock" class="sm warn hide" type="button" onclick="toggleMalabyLock()">🔒 قفل الدردشة</button>
+      </div>
+      <div id="malabyMessages" style="min-height:240px;max-height:52vh;overflow-y:auto;display:grid;gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px;background:#050f0a;margin-bottom:8px"></div>
+      <div id="malabyLockBanner" class="hide" style="padding:8px;border-radius:8px;background:rgba(255,80,80,.14);color:#ffb3b3;font-size:.8rem;text-align:center;margin-bottom:8px">🔒 الدردشة مغلقة حاليًا من قِبل الإدارة — تقدر تتابع الرسايل فقط.</div>
+      <div style="display:flex;gap:6px">
+        <input id="malabyInput" placeholder="اكتب رسالتك (مثلاً: ناقصين واحد في الأبطال 8 م!)" style="flex:1">
+        <button id="btnSendMalaby" class="sm" type="button" onclick="sendMalabyMsg()">إرسال</button>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 <nav class="tabs hide" id="navBar">
   <button data-v="vHome" class="active"><span>🏠</span><span>الملاعب</span></button>
   <button data-v="vMy"><span>📅</span><span>حجوزاتي</span></button>
-  <button data-v="vBook" class="center">⏱</button>
+  <button data-v="vMalaby" class="center" title="جروب ملعبي">💬</button>
   <button data-v="vRoom"><span>🔒</span><span>الغرفة</span></button>
   <button data-v="vConsult"><span>🎙</span><span>استشارات</span></button>
   <button data-v="vAdmin" id="navAdmin"><span>👑</span><span>الأونر</span></button>
@@ -556,7 +560,8 @@ function go(v){
   $(v).classList.remove('hide');
   document.querySelectorAll('nav.tabs button[data-v]').forEach(b=>b.classList.toggle('active',b.dataset.v===v));
   if(v==='vHome')renderHome();
-  if(v==='vBook')renderBook();
+  if(v==='vBook'){renderBook();if(typeof renderRatePicker==='function')renderRatePicker();}
+  if(v==='vMalaby'){if(typeof renderMalaby==='function')renderMalaby();}
   if(v==='vMy')renderMy();
   if(v==='vRoom')renderRoom();
   if(v==='vConsult')renderConsult();
