@@ -568,7 +568,7 @@ setTimeout(()=>{
 },400);
 
 
-const APP_VERSION='11';
+const APP_VERSION='27';
 async function checkAppUpdate(){
   try{
     const r=await fetch('./version.txt?t='+Date.now(),{cache:'no-store'});
@@ -901,9 +901,11 @@ function start(){
   if(!user)return;
   $('roleBadge').textContent=user.role==='platform_owner'?'أونر':(user.role==='pitch_owner'?'صاحب ملعب':'لاعب');
   $('navAdmin').classList.toggle('hide',user.role!=='platform_owner');
-  if($('btnOpenSettings'))$('btnOpenSettings').classList.toggle('hide',user.role!=='platform_owner');
-  if($('btnTopAdmin'))$('btnTopAdmin').classList.toggle('hide',user.role!=='platform_owner');
-  if($('btnTopRoom'))$('btnTopRoom').classList.toggle('hide',user.role==='player');
+  const isPO = user.role==='platform_owner';
+  const isStaff = (isPO || user.role==='pitch_owner' || user.role==='pitch_staff');
+  if($('btnOpenSettings')){ $('btnOpenSettings').classList.toggle('hide', !isPO); $('btnOpenSettings').style.display = isPO ? '' : 'none'; }
+  if($('btnTopAdmin')){ $('btnTopAdmin').classList.toggle('hide', !isPO); $('btnTopAdmin').style.display = isPO ? '' : 'none'; }
+  if($('btnTopRoom')){ $('btnTopRoom').classList.toggle('hide', !isStaff); $('btnTopRoom').style.display = isStaff ? '' : 'none'; }
   const navRoomBtn=document.querySelector('nav.tabs button[data-v="vRoom"]');
   if(navRoomBtn)navRoomBtn.classList.toggle('hide',user.role==='player');
   if(!$('bDate').value)$('bDate').value=new Date().toISOString().slice(0,10);
