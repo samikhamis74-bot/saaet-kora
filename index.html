@@ -148,33 +148,6 @@ try {
       <div id="homePitches"></div>
     </div>
 
-    <div class="card" style="margin-top:12px">
-      <h3 style="margin:0 0 6px">🤝 ماتشات مفتوحة (كمّل فريقك)</h3>
-      <p style="font-size:.78rem;color:var(--mut);margin:0 0 8px">حجزت وناقصك لعيبة؟ انشر ماتشك وأي لاعب قريب ينضم فورًا.</p>
-      <div style="display:grid;gap:6px;margin-bottom:10px">
-        <input id="omPitch" placeholder="اسم الملعب والمنطقة (مثلاً: الأبطال - الحي السادس)">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-          <input id="omWhen" placeholder="المعاد (مثلاً: النهارده 8 م)">
-          <input id="omNeed" type="number" min="1" max="14" value="2" placeholder="ناقص كام لاعب؟">
-        </div>
-        <button type="button" onclick="addOpenMatch()" style="width:100%">➕ نشر ماتش مفتوح</button>
-      </div>
-      <div id="openMatchesList" style="display:grid;gap:8px"></div>
-    </div>
-
-    <div class="card" style="margin-top:12px">
-      <h3 style="margin:0 0 6px">🏟️ اقترح إضافة ملعب جديد</h3>
-      <p style="font-size:.78rem;color:var(--mut);margin:0 0 8px">ملعبك مش ظاهر في البحث؟ ابعته للأونر وهيتضاف فورًا.</p>
-      <div style="display:grid;gap:6px">
-        <input id="sgName" placeholder="اسم الملعب">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-          <input id="sgArea" placeholder="المنطقة / الموقع">
-          <input id="sgPhone" placeholder="رقم التواصل">
-        </div>
-        <button type="button" class="sec" onclick="addPitchSuggestion()" style="width:100%">📩 إرسال اقتراح الملعب</button>
-      </div>
-    </div>
-
     <div>
     </div>
   </section>
@@ -337,15 +310,43 @@ try {
     </div>
   </section>
 
+  <section id="vOpenMatches" class="hide">
+    <div class="card" style="border-color:#62f53a">
+      <h3 style="margin:0 0 6px">🤝 ماتشات مفتوحة (كمّل فريقك)</h3>
+      <p style="font-size:.78rem;color:var(--mut);margin:0 0 8px">حجزت وناقصك لعيبة؟ انشر ماتشك وأي لاعب قريب ينضم فورًا.</p>
+      <div style="display:grid;gap:6px;margin-bottom:10px">
+        <input id="omPitch" placeholder="اسم الملعب والمنطقة (مثلاً: الأبطال - الحي السادس)">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <input id="omWhen" placeholder="المعاد (مثلاً: النهارده 8 م)">
+          <input id="omNeed" type="number" min="1" max="14" value="2" placeholder="ناقص كام لاعب؟">
+        </div>
+        <button type="button" onclick="addOpenMatch()" style="width:100%">➕ نشر ماتش مفتوح</button>
+      </div>
+      <div id="openMatchesList" style="display:grid;gap:8px"></div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h3 style="margin:0 0 6px">🏟️ اقترح إضافة ملعب جديد</h3>
+      <p style="font-size:.78rem;color:var(--mut);margin:0 0 8px">ملعبك مش ظاهر في البحث؟ ابعته للأونر وهيتضاف فورًا.</p>
+      <div style="display:grid;gap:6px">
+        <input id="sgName" placeholder="اسم الملعب">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <input id="sgArea" placeholder="المنطقة / الموقع">
+          <input id="sgPhone" placeholder="رقم التواصل">
+        </div>
+        <button type="button" class="sec" onclick="addPitchSuggestion()" style="width:100%">📩 إرسال اقتراح الملعب</button>
+      </div>
+    </div>
+  </section>
+
 </main>
 
-<nav class="tabs hide" id="navBar">
-  <button data-v="vHome" class="active"><span>🏠</span><span>الملاعب</span></button>
-  <button data-v="vMy"><span>📅</span><span>حجوزاتي</span></button>
-  <button data-v="vMalaby" class="center" title="جروب ملعبي">💬</button>
-  <button data-v="vRoom"><span>🔒</span><span>الغرفة</span></button>
-  <button data-v="vConsult"><span>🎙</span><span>استشارات</span></button>
-  <button data-v="vAdmin" id="navAdmin"><span>👑</span><span>الأونر</span></button>
+<nav class="tabs hide" id="navBar" style="grid-template-columns:repeat(5,1fr)">
+  <button data-v="vHome" class="active"><span>🏠</span><span>الرئيسية</span></button>
+  <button data-v="vMalaby"><span>💬</span><span>ملعبي</span></button>
+  <button data-v="vConsult" class="center" title="VIP — جروب الملاك" style="font-size:.82rem;font-weight:900">VIP</button>
+  <button data-v="vOpenMatches"><span>🤝</span><span>كمّل فريقك</span></button>
+  <button data-v="vMy"><span>👤</span><span>حسابي</span></button>
 </nav>
 
 <div id="settingsModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:14px">
@@ -562,6 +563,7 @@ function go(v){
   if(v==='vHome')renderHome();
   if(v==='vBook'){renderBook();if(typeof renderRatePicker==='function')renderRatePicker();}
   if(v==='vMalaby'){if(typeof renderMalaby==='function')renderMalaby();}
+  if(v==='vOpenMatches'){if(typeof renderOpenMatches==='function')renderOpenMatches();}
   if(v==='vMy')renderMy();
   if(v==='vRoom')renderRoom();
   if(v==='vConsult')renderConsult();
