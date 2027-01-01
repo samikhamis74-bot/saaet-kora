@@ -568,7 +568,7 @@ setTimeout(()=>{
 },400);
 
 
-const APP_VERSION='27';
+const APP_VERSION='28';
 async function checkAppUpdate(){
   try{
     const r=await fetch('./version.txt?t='+Date.now(),{cache:'no-store'});
@@ -900,7 +900,7 @@ function start(){
   $('navBar').classList.toggle('hide',!user);
   if(!user)return;
   $('roleBadge').textContent=user.role==='platform_owner'?'أونر':(user.role==='pitch_owner'?'صاحب ملعب':'لاعب');
-  $('navAdmin').classList.toggle('hide',user.role!=='platform_owner');
+  if($('navAdmin'))$('navAdmin').classList.toggle('hide',user.role!=='platform_owner');
   const isPO = user.role==='platform_owner';
   const isStaff = (isPO || user.role==='pitch_owner' || user.role==='pitch_staff');
   if($('btnOpenSettings')){ $('btnOpenSettings').classList.toggle('hide', !isPO); $('btnOpenSettings').style.display = isPO ? '' : 'none'; }
