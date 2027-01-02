@@ -668,7 +668,7 @@ setTimeout(()=>{
 },400);
 
 
-const APP_VERSION='40';
+const APP_VERSION='41';
 async function checkAppUpdate(){
   try{
     const r=await fetch('./version.txt?t='+Date.now(),{cache:'no-store'});
@@ -774,12 +774,33 @@ $('btnConfirmBook').onclick=()=>{
 };
 
 function renderMy(){
-  const list=DB.bookings.filter(b=>b.phone===user.phone);
+  const isOwner = user && user.role==='platform_owner';
+  const isPitch = user && user.role==='pitch_owner';
+  const all = Array.isArray(DB.bookings) ? DB.bookings.slice().reverse() : [];
+  const list = isOwner ? all : (isPitch ? all.filter(b=>b.pitchId===user.pitchId) : all.filter(b=>b.phone===user.phone));
   const w=$('myBooks');w.innerHTML='';
-  if(!list.length){w.innerHTML='<p style="color:var(--mut)">لسه ما حجزتش أي ملعب.</p>';return}
+  if(!list.length){
+    w.innerHTML = isOwner
+      ? '<p style="color:var(--mut)">مفيش حجوزات مسجلة في المنصة لحد دلوقتي.</p>'
+      : (isPitch ? '<p style="color:var(--mut)">مفيش حجوزات لملعبك لحد دلوقتي.</p>' : '<p style="color:var(--mut)">لسه ما حجزتش أي ملعب.</p>');
+    return;
+  }
+  if(isOwner || isPitch){
+    const okList = list.filter(b=>b.status==='ok');
+    const waitList = list.filter(b=>b.status!=='ok');
+    const sumOk = okList.reduce((s,b)=>s+(Number(b.price)||0),0);
+    w.innerHTML += `<div style="background:rgba(98,245,58,.12);border:1px solid #62f53a;border-radius:12px;padding:10px;margin-bottom:10px;font-size:.82rem;text-align:center;color:#d6ffe0">
+      ${isOwner?'👑 <b>كل حجوزات المنصة</b>':'🏟️ <b>حجوزات ملعبك</b>'} — الإجمالي: <b>${list.length}</b> • مؤكد: <b>${okList.length}</b> • منتظر: <b>${waitList.length}</b><br>
+      💰 إجمالي المؤكد: <b style="color:#62f53a">${sumOk} ج</b>
+    </div>`;
+  }
   list.forEach(b=>{
     w.innerHTML+=`<div class="item-row">
-      <div><b>${b.pitchName}</b><div style="font-size:.82rem;color:var(--mut)">${b.date} • ${hLbl(b.hour)} • ${b.price} ج (${b.pay})</div></div>
+      <div>
+        <b>${b.pitchName}</b>
+        <div style="font-size:.82rem;color:var(--mut)">${b.date} • ${hLbl(b.hour)} • ${b.price} ج (${b.pay})</div>
+        ${(isOwner||isPitch)?`<div style="font-size:.76rem;color:#c9ffd0;margin-top:2px">👤 ${b.playerName||b.name||'لاعب'} • ${b.phone||''}</div>`:''}
+      </div>
       <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end">
         <span class="badge" style="color:${b.status==='ok'?'#86efac':'#fde68a'}">${b.status==='ok'?'مؤكد ✓':'⏳ منتظر'}</span>
         ${b.status==='ok'?`<button type="button" class="sm" onclick="openLineup('${b.id}')">⚽ التشكيلة ومشاركة</button>`:''}
