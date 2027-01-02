@@ -115,10 +115,34 @@ try {
 
 <!-- شاشة الدخول السريعة -->
 <div id="authView" class="wrap">
-  <div class="card" style="text-align:center;margin-top:18px">
-    <div style="font-size:2.4rem">⚽</div>
-    <h2 style="margin:6px 0 4px;font-size:1.6rem">ساكورا</h2>
-    <p style="color:var(--mut);margin:0 0 14px;font-size:.9rem">احجز ملعبك في ثواني — نفس سهولة حجز قاعة السينما</p>
+  <!-- واجهة يلا شوت - ساكورا الترحيبية للعملاء -->
+  <div id="yallaWelcome" style="margin-top:26px;border-radius:22px;overflow:hidden;border:2px solid rgba(98,245,58,.55);background:linear-gradient(180deg,rgba(4,24,14,.55) 0%,rgba(6,16,12,.92) 70%),repeating-linear-gradient(0deg,#16692c 0,#16692c 28px,#115523 28px,#115523 56px);box-shadow:0 18px 46px rgba(0,0,0,.6);padding:34px 18px 26px;text-align:center">
+    <div style="width:84px;height:84px;border-radius:50%;margin:0 auto 12px;background:rgba(6,16,12,.78);border:3px solid #62f53a;box-shadow:0 0 28px rgba(98,245,58,.55);display:flex;align-items:center;justify-content:center;font-size:2.7rem">⚽</div>
+    <h2 style="margin:0 0 6px;font-size:1.75rem;color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.6)">ساكورا — يلا شوت</h2>
+    <p style="color:#d6ffe0;margin:0 0 22px;font-size:.92rem;font-weight:700">احجز ملعبك في ثواني — وتشكيلة فريقك بالصور</p>
+    <button type="button" onclick="openYallaChoices()" style="width:100%;padding:16px 14px;font-size:1.12rem;font-weight:900;border-radius:14px;background:linear-gradient(90deg,#44e82a,#62f53a,#22c55e);color:#041a08;border:none;box-shadow:0 0 24px rgba(98,245,58,.45);cursor:pointer">
+      ⚽ يلا شوت — اضغط للدخول
+    </button>
+  </div>
+
+  <!-- الشريطين فقط تحت بعض: تسجيل دخول + إنشاء حساب -->
+  <div id="yallaTwoBars" class="card" style="display:none;text-align:center;margin-top:26px;border-color:#62f53a;padding:24px 16px">
+    <div style="font-size:2.2rem;margin-bottom:4px">⚽</div>
+    <h2 style="margin:0 0 18px;font-size:1.45rem">أهلاً بيك في ساكورا</h2>
+    <button type="button" onclick="chooseYallaMode('login')" style="width:100%;padding:16px;font-size:1.05rem;font-weight:900;margin-bottom:12px;border-radius:14px">
+      🔑 تسجيل دخول
+    </button>
+    <button type="button" class="sec" onclick="chooseYallaMode('signup')" style="width:100%;padding:16px;font-size:1.05rem;font-weight:900;border-radius:14px;border:2px solid #62f53a;color:#e6ffe9">
+      ✨ إنشاء حساب جديد
+    </button>
+    <button type="button" class="sec sm" onclick="backToYallaWelcome()" style="width:100%;margin-top:14px;opacity:.8">← رجوع لصفحة يلا شوت</button>
+  </div>
+
+  <!-- نموذج البيانات الفعلية -->
+  <div id="authFormCard" class="card" style="display:none;text-align:center;margin-top:18px;border-color:rgba(98,245,58,.4)">
+    <div style="font-size:2.1rem">⚽</div>
+    <h2 id="authFormTitle" style="margin:6px 0 4px;font-size:1.45rem">ساكورا</h2>
+    <p id="authFormSub" style="color:var(--mut);margin:0 0 14px;font-size:.86rem">احجز ملعبك في ثواني</p>
     <div class="grid2" style="margin-bottom:10px">
       <button type="button" id="rPlayer">🏃 لاعب</button>
       <button type="button" id="rPitch" class="sec">🏟️ صاحب ملعب</button>
@@ -141,6 +165,7 @@ try {
       <input id="inPass2" type="password" placeholder="تأكيد كلمة المرور">
       <button type="button" id="btnEnter" style="padding:13px;font-size:1rem">✨ إنشاء حساب ودخول الآن</button>
       <button type="button" id="btnForgotPass" class="sec sm" style="width:100%">🔑 نسيت الباسورد؟ (إرسال على واتساب)</button>
+      <button type="button" id="btnBackTwoBars" class="sec sm" onclick="openYallaChoices()" style="width:100%;opacity:.85">← رجوع للاختيار</button>
     </div>
   </div>
 </div>
@@ -224,26 +249,35 @@ try {
 
   <!-- 3) حجوزاتي -->
     <section id="vMy" class="hide">
-    <div class="card">
-      <h3 style="margin:0 0 12px">👤 تعديل البيانات الشخصية</h3>
+    <div class="card" style="border-color:rgba(98,245,58,.45)">
+      <h3 style="margin:0 0 12px">👤 حسابي — تعديل وحفظ البيانات الشخصية</h3>
       <div style="text-align:center;margin-bottom:14px">
-        <div id="profAvatar" style="width:74px;height:74px;border-radius:50%;background:#0a84ff;color:#fff;font-size:2rem;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;border:2px solid var(--neon)">S</div>
-        <div style="font-size:.8rem;color:var(--mut)">صورة البروفايل</div>
+        <label for="profAvatarInput" style="cursor:pointer;display:inline-block">
+          <div id="profAvatar" style="width:92px;height:92px;border-radius:50%;background:#0a84ff;color:#fff;font-size:2.2rem;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;border:3px solid #62f53a;overflow:hidden;box-shadow:0 0 18px rgba(98,245,58,.35)">S</div>
+          <div style="font-size:.82rem;color:#62f53a;font-weight:800">📷 اضغط هنا لاختيار / تغيير صورتك</div>
+        </label>
+        <input id="profAvatarInput" type="file" accept="image/*" style="display:none" onchange="onProfileAvatarPicked(event)">
+        <div style="font-size:.73rem;color:var(--mut);margin-top:4px">صورتك واسمك هيظهروا فوق مركزك في تشكيلة الفريق ⚽</div>
       </div>
       <div style="display:grid;gap:10px">
         <div>
-          <label style="font-size:.78rem;color:var(--mut)">الاسم</label>
-          <input id="profName" placeholder="اسمك الكامل">
+          <label style="font-size:.78rem;color:var(--mut)">الاسم الكامل (هيظهر في التشكيلة)</label>
+          <input id="profName" placeholder="اكتب اسمك الكامل">
         </div>
         <div>
-          <label style="font-size:.78rem;color:var(--mut)">البريد الإلكتروني</label>
+          <label style="font-size:.78rem;color:var(--mut)">رقم الموبايل</label>
+          <input id="profPhone" type="tel" placeholder="01xxxxxxxxx">
+        </div>
+        <div>
+          <label style="font-size:.78rem;color:var(--mut)">البريد الإلكتروني (اختياري)</label>
           <input id="profEmail" type="email" placeholder="name@gmail.com">
         </div>
         <div>
           <label style="font-size:.78rem;color:var(--mut)">تاريخ الميلاد</label>
           <input id="profBirth" type="date">
         </div>
-        <button type="button" onclick="saveProfile()" style="width:100%;padding:13px;font-size:1rem">تعديل</button>
+        <button type="button" onclick="saveProfile()" style="width:100%;padding:14px;font-size:1.02rem;font-weight:900">💾 حفظ البيانات والصورة</button>
+        <div id="profSaveMsg" style="font-size:.82rem;color:#62f53a;text-align:center;min-height:18px;font-weight:700"></div>
         <button type="button" class="sec" onclick="document.getElementById('btnSwitch').click()" style="width:100%">🚪 تسجيل خروج</button>
         <button type="button" class="red sm" onclick="deleteMyAccount()" style="width:100%">🗑️ حذف الحساب</button>
       </div>
@@ -542,6 +576,9 @@ $('btnEnter').onclick=()=>{
   }else{
     const players=getPlayers();
     if(players[ph]){
+      if(window.sakoraAuthMode==='signup'){
+        return toast('⚠️ الرقم ده مسجل قبل كده! اضغط على «تسجيل دخول».');
+      }
       if(players[ph].pass!==pw){
         return toast('🚫 الباسورد غلط لهذا الرقم!');
       }
@@ -583,7 +620,7 @@ setTimeout(()=>{
 },400);
 
 
-const APP_VERSION='33';
+const APP_VERSION='34';
 async function checkAppUpdate(){
   try{
     const r=await fetch('./version.txt?t='+Date.now(),{cache:'no-store'});
@@ -1287,43 +1324,209 @@ window.setAuthMode = function(mode) {
 };
 </script>
 
-<div id="lineupModal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.88);align-items:center;justify-content:center;padding:12px;overflow-y:auto">
-  <div class="card" style="width:100%;max-width:440px;margin:0;border-color:#62f53a">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <h3 style="margin:0">⚽ تشكيلة الفريق — اختار مركزك</h3>
+<div id="lineupModal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.90);align-items:center;justify-content:center;padding:10px;overflow-y:auto">
+  <div class="card" style="width:100%;max-width:440px;margin:0;border-color:#62f53a;padding:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h3 style="margin:0">⚽ تشكيلة الفريق</h3>
       <button type="button" class="sm sec" onclick="document.getElementById('lineupModal').style.display='none'">✕</button>
     </div>
-    <div id="lineupMeta" style="font-size:.8rem;color:#c9ffd0;margin-bottom:8px"></div>
-    <div style="position:relative;width:100%;height:300px;border-radius:14px;background:repeating-linear-gradient(0deg,#187a32 0,#187a32 28px,#14682b 28px,#14682b 56px);border:2px solid rgba(255,255,255,.75);overflow:hidden;margin-bottom:10px">
-      <div style="position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(255,255,255,.65)"></div>
-      <div style="position:absolute;left:50%;top:50%;width:64px;height:64px;border:2px solid rgba(255,255,255,.65);border-radius:50%;transform:translate(-50%,-50%)"></div>
-      <div id="lineupDots"></div>
+    <div id="lineupMeta" style="font-size:.8rem;color:#c9ffd0;margin-bottom:6px"></div>
+
+    <!-- بوابة كود الدخول السري للحجز -->
+    <div id="lineupCodeGate" style="display:none;background:#07170e;border:1px solid #62f53a;border-radius:14px;padding:16px;text-align:center;margin:10px 0">
+      <div style="font-size:2rem;margin-bottom:6px">🔒</div>
+      <div style="font-weight:900;font-size:.98rem;margin-bottom:6px">الحجز ده خاص بكود سري</div>
+      <div style="font-size:.8rem;color:var(--mut);margin-bottom:10px">اكتب الكود اللي مع صاحب الحجز أو صاحب الملعب عشان تفتح التشكيلة</div>
+      <input id="lineupCodeInput" placeholder="اكتب كود التشكيلة (6 حروف أو أرقام)" style="text-align:center;font-weight:900;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px">
+      <button type="button" onclick="submitLineupCode()" style="width:100%;padding:12px;font-weight:900">🔓 فتح التشكيلة</button>
     </div>
-    <div style="font-size:.78rem;color:var(--mut);text-align:center;margin-bottom:8px">دوس على أي نقطة في الملعب لتسجيل اسمك في المركز — والحجز مؤكد تمامًا حتى لو أصحابك ما سجلوش!</div>
-    <button type="button" id="btnShareLineup" style="width:100%;margin-bottom:8px">📲 مشاركة رابط التشكيلة لصحابك</button>
-    <div id="lineupList" style="display:grid;gap:5px;max-height:140px;overflow-y:auto"></div>
+
+    <!-- محتوى التشكيلة بعد فتح الكود -->
+    <div id="lineupBody">
+      <div id="lineupCodeBadge" style="display:none;background:rgba(98,245,58,.12);border:1px dashed #62f53a;border-radius:10px;padding:7px 10px;font-size:.82rem;text-align:center;margin-bottom:8px;color:#d6ffe0"></div>
+
+      <!-- رسمة الملعب بشكل التشكيلة الاحترافية (الصورة فوق الاسم) -->
+      <div style="position:relative;width:100%;height:385px;border-radius:16px;background:repeating-linear-gradient(0deg,#16702e 0,#16702e 32px,#115b25 32px,#115b25 64px);border:2px solid rgba(255,255,255,.8);overflow:hidden;margin-bottom:10px;box-shadow:inset 0 0 36px rgba(0,0,0,.35)">
+        <div style="position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(255,255,255,.6)"></div>
+        <div style="position:absolute;left:50%;top:50%;width:72px;height:72px;border:2px solid rgba(255,255,255,.6);border-radius:50%;transform:translate(-50%,-50%)"></div>
+        <div style="position:absolute;left:22%;right:22%;top:0;height:52px;border:2px solid rgba(255,255,255,.55);border-top:none"></div>
+        <div style="position:absolute;left:22%;right:22%;bottom:0;height:52px;border:2px solid rgba(255,255,255,.55);border-bottom:none"></div>
+        <div id="lineupDots"></div>
+      </div>
+
+      <div style="font-size:.76rem;color:var(--mut);text-align:center;margin-bottom:8px">كل لاعب ليه مركز واحد فقط — دوس على مركز فاضي لتسجيل اسمك وصورتك (أو دوس على مركزك لإلغائه).</div>
+      <button type="button" id="btnShareLineup" style="width:100%;margin-bottom:8px;padding:12px;font-weight:900">📲 مشاركة رابط التشكيلة + الكود لصحابك</button>
+      <div id="lineupList" style="display:grid;gap:5px;max-height:145px;overflow-y:auto"></div>
+    </div>
   </div>
 </div>
 
-
 <script>
 const LINEUP_POS = [
-  { id: 'gk', label: 'جون', icon: '🧤', top: '86%', left: '50%' },
-  { id: 'dr', label: 'دفاع يمين', icon: '🛡️', top: '66%', left: '25%' },
-  { id: 'dl', label: 'دفاع شمال', icon: '🛡️', top: '66%', left: '75%' },
-  { id: 'mid', label: 'نص ملعب', icon: '⚙️', top: '48%', left: '50%' },
-  { id: 'rw', label: 'جناح يمين', icon: '⚡', top: '28%', left: '24%' },
-  { id: 'lw', label: 'جناح شمال', icon: '⚡', top: '28%', left: '76%' },
-  { id: 'st', label: 'هجوم', icon: '🎯', top: '16%', left: '50%' }
+  { id: 'st',  label: 'هجوم',       icon: '🎯', top: '13%', left: '50%' },
+  { id: 'rw',  label: 'جناح يمين',  icon: '⚡', top: '29%', left: '22%' },
+  { id: 'lw',  label: 'جناح شمال',  icon: '⚡', top: '29%', left: '78%' },
+  { id: 'mid', label: 'نص ملعب',    icon: '⚙️', top: '49%', left: '50%' },
+  { id: 'dr',  label: 'دفاع يمين',  icon: '🛡️', top: '68%', left: '24%' },
+  { id: 'dl',  label: 'دفاع شمال',  icon: '🛡️', top: '68%', left: '76%' },
+  { id: 'gk',  label: 'جون',        icon: '🧤', top: '87%', left: '50%' }
 ];
 let currentLineupBookingId = null;
+let currentLineupPendingCode = '';
+let pendingAvatarDataUrl = null;
+
+function ensurePlayerProfilesDB() {
+  if (!DB.playerProfiles || typeof DB.playerProfiles !== 'object') DB.playerProfiles = {};
+  return DB.playerProfiles;
+}
+
+function getProfileData(phone) {
+  if (!phone) return { name: '', phone: '', email: '', birth: '', avatar: '' };
+  const pDB = ensurePlayerProfilesDB()[phone] || {};
+  const pl = (typeof getPlayers === 'function' ? (getPlayers()[phone] || {}) : {});
+  const cur = (typeof user !== 'undefined' && user && user.phone === phone) ? user : {};
+  return {
+    name: pDB.name || cur.name || pl.name || '',
+    phone: phone,
+    email: pDB.email || cur.email || pl.email || '',
+    birth: pDB.birth || cur.birth || pl.birth || '',
+    avatar: pDB.avatar || cur.avatar || pl.avatar || ''
+  };
+}
+
+function renderAvatarHtml(avatar, name, sizePx, borderCss) {
+  const letter = ((name || 'ل').trim()[0] || 'ل').toUpperCase();
+  const sz = sizePx || 44;
+  const br = borderCss || '2px solid #fff';
+  if (avatar && avatar.startsWith('data:image')) {
+    return `<img src="${avatar}" alt="" style="width:${sz}px;height:${sz}px;border-radius:50%;object-fit:cover;border:${br};display:block;background:#0a2e1a;box-shadow:0 4px 12px rgba(0,0,0,.55)">`;
+  }
+  return `<div style="width:${sz}px;height:${sz}px;border-radius:50%;background:linear-gradient(135deg,#0a84ff,#22c55e);color:#fff;font-size:${Math.round(sz*0.44)}px;font-weight:900;display:flex;align-items:center;justify-content:center;border:${br};box-shadow:0 4px 12px rgba(0,0,0,.55)">${letter}</div>`;
+}
+
+window.onProfileAvatarPicked = function(ev) {
+  const file = ev && ev.target && ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const size = 160;
+      const canvas = document.createElement('canvas');
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const minSide = Math.min(img.width, img.height);
+      const sx = (img.width - minSide) / 2;
+      const sy = (img.height - minSide) / 2;
+      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+      pendingAvatarDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+      const av = document.getElementById('profAvatar');
+      if (av) av.innerHTML = `<img src="${pendingAvatarDataUrl}" style="width:100%;height:100%;object-fit:cover;display:block">`;
+      const msg = document.getElementById('profSaveMsg');
+      if (msg) msg.textContent = 'الصورة جاهزة — دوس «💾 حفظ البيانات والصورة» للتأكيد';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+};
+
+window.loadProfile = function() {
+  if (!user) return;
+  const prof = getProfileData(user.phone);
+  pendingAvatarDataUrl = prof.avatar || null;
+  const av = document.getElementById('profAvatar');
+  if (av) {
+    if (prof.avatar && prof.avatar.startsWith('data:image')) {
+      av.innerHTML = `<img src="${prof.avatar}" style="width:100%;height:100%;object-fit:cover;display:block">`;
+    } else {
+      av.innerHTML = ((prof.name || user.name || 'S').trim()[0] || 'S').toUpperCase();
+    }
+  }
+  const nEl = document.getElementById('profName');
+  const pEl = document.getElementById('profPhone');
+  const eEl = document.getElementById('profEmail');
+  const bEl = document.getElementById('profBirth');
+  const msg = document.getElementById('profSaveMsg');
+  if (nEl) nEl.value = prof.name || '';
+  if (pEl) pEl.value = user.phone || '';
+  if (eEl) eEl.value = prof.email || '';
+  if (bEl) bEl.value = prof.birth || '';
+  if (msg) msg.textContent = '';
+};
+
+window.saveProfile = function() {
+  if (!user) return;
+  const n = (document.getElementById('profName').value || '').trim();
+  const newPh = (document.getElementById('profPhone').value || '').trim().replace(/\s+/g,'');
+  const em = (document.getElementById('profEmail').value || '').trim();
+  const bd = (document.getElementById('profBirth').value || '').trim();
+  if (!n) return toast && toast('اكتب اسمك الأول قبل الحفظ');
+  if (!newPh || newPh.length < 8) return toast && toast('اكتب رقم موبايل صحيح');
+
+  const oldPh = user.phone;
+  const av = pendingAvatarDataUrl || user.avatar || '';
+
+  const players = (typeof getPlayers === 'function') ? getPlayers() : {};
+  const existing = players[oldPh] || {};
+  if (newPh !== oldPh) delete players[oldPh];
+  players[newPh] = { ...existing, name: n, phone: newPh, email: em, birth: bd, avatar: av };
+  if (typeof savePlayers === 'function') savePlayers(players);
+
+  user.name = n;
+  user.phone = newPh;
+  user.email = em;
+  user.birth = bd;
+  user.avatar = av;
+  try { localStorage.setItem('sakora_user', JSON.stringify(user)); } catch(_) {}
+
+  const pdb = ensurePlayerProfilesDB();
+  if (newPh !== oldPh) delete pdb[oldPh];
+  pdb[newPh] = { name: n, phone: newPh, email: em, birth: bd, avatar: av, updatedAt: Date.now() };
+
+  (DB.bookings || []).forEach(b => {
+    if (!b.lineup) return;
+    Object.keys(b.lineup).forEach(k => {
+      const slot = b.lineup[k];
+      if (slot && typeof slot === 'object' && (slot.phone === oldPh || slot.phone === newPh)) {
+        b.lineup[k] = { name: n, phone: newPh, avatar: av };
+      }
+    });
+  });
+
+  if (typeof save === 'function') save();
+  loadProfile();
+  const msg = document.getElementById('profSaveMsg');
+  if (msg) msg.textContent = '✓ تم حفظ بياناتك وصورتك بنجاح!';
+  if (typeof toast === 'function') toast('✓ تم حفظ بياناتك وصورتك بنجاح!');
+};
+
+window.deleteMyAccount = function() {
+  if (!user) return;
+  if (!confirm('متأكد إنك عايز تحذف حسابك؟')) return;
+  const players = (typeof getPlayers === 'function') ? getPlayers() : {};
+  delete players[user.phone];
+  if (typeof savePlayers === 'function') savePlayers(players);
+  try { localStorage.removeItem('sakora_user'); } catch(_) {}
+  location.reload();
+};
 
 function ensureInviteCode(b) {
   if (!b.inviteCode) {
     b.inviteCode = Math.random().toString(36).slice(2, 8).toUpperCase();
     if (typeof save === 'function') save();
   }
-  return b.inviteCode;
+  return String(b.inviteCode).toUpperCase();
+}
+
+function getSlotObj(raw) {
+  if (!raw) return null;
+  if (typeof raw === 'string') return { name: raw, phone: '', avatar: '' };
+  const live = raw.phone ? getProfileData(raw.phone) : null;
+  return {
+    name: (live && live.name) || raw.name || 'لاعب',
+    phone: raw.phone || '',
+    avatar: (live && live.avatar) || raw.avatar || ''
+  };
 }
 
 window.openLineup = function(bookingId, sharedCode) {
@@ -1331,66 +1534,152 @@ window.openLineup = function(bookingId, sharedCode) {
   if (!b) return toast && toast('الحجز غير موجود');
   if (b.status !== 'ok') return toast && toast('التشكيلة بتفتح بعد تأكيد الحجز من صاحب الملعب');
 
-  const isOwnerOfBooking = user && (b.phone === user.phone || user.role === 'platform_owner' || (user.role === 'pitch_owner' && user.pitchId === b.pitchId));
-  const code = ensureInviteCode(b);
-  if (!isOwnerOfBooking && (!sharedCode || sharedCode !== code)) {
-    return toast && toast('🚫 الحجز ده خاص — لازم تفتحه من رابط الدعوة بتاع صاحب الحجز');
-  }
-
   currentLineupBookingId = bookingId;
-  if (!b.lineup) b.lineup = {};
+  const code = ensureInviteCode(b);
+  const provided = (sharedCode || currentLineupPendingCode || '').trim().toUpperCase();
+  const isOwnerOfBooking = user && (
+    b.phone === user.phone ||
+    user.role === 'platform_owner' ||
+    (user.role === 'pitch_owner' && user.pitchId === b.pitchId)
+  );
+  const unlocked = isOwnerOfBooking || (provided && provided === code);
 
   document.getElementById('lineupMeta').textContent = `${b.pitchName} • ${b.date} • ${hLbl(b.hour)} (الحجز مؤكد ✓)`;
+  const gate = document.getElementById('lineupCodeGate');
+  const body = document.getElementById('lineupBody');
+  const badge = document.getElementById('lineupCodeBadge');
+
+  if (!unlocked) {
+    gate.style.display = 'block';
+    body.style.display = 'none';
+    document.getElementById('lineupCodeInput').value = '';
+    document.getElementById('lineupModal').style.display = 'flex';
+    return;
+  }
+
+  gate.style.display = 'none';
+  body.style.display = 'block';
+  if (isOwnerOfBooking && badge) {
+    badge.style.display = 'block';
+    badge.innerHTML = `🔑 كود دخول التشكيلة (ابعته لصحابك فقط): <b style="color:#62f53a;letter-spacing:2px;font-size:.96rem">${code}</b>`;
+  } else if (badge) {
+    badge.style.display = 'none';
+  }
+
+  if (!b.lineup) b.lineup = {};
   const dotsWrap = document.getElementById('lineupDots');
   dotsWrap.innerHTML = LINEUP_POS.map(pos => {
-    const taken = b.lineup[pos.id];
-    const bg = taken ? '#62f53a' : 'rgba(6,16,12,.85)';
-    const col = taken ? '#041a08' : '#ffffff';
-    return `<button type="button" onclick="pickLineupPos('${pos.id}')" style="position:absolute;top:${pos.top};left:${pos.left};transform:translate(-50%,-50%);background:${bg};color:${col};border:2px solid #62f53a;border-radius:999px;padding:4px 8px;font-size:.7rem;font-weight:900;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.45)">${pos.icon} ${taken ? taken : pos.label}</button>`;
+    const slot = getSlotObj(b.lineup[pos.id]);
+    if (slot) {
+      const avHtml = renderAvatarHtml(slot.avatar, slot.name, 42, '2.5px solid #62f53a');
+      return `<button type="button" onclick="pickLineupPos('${pos.id}')" style="position:absolute;top:${pos.top};left:${pos.left};transform:translate(-50%,-50%);background:transparent;border:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;z-index:2">
+        ${avHtml}
+        <span style="background:rgba(4,24,14,.92);color:#fff;border:1.5px solid #62f53a;border-radius:8px;padding:2px 7px;font-size:.66rem;font-weight:900;white-space:nowrap;max-width:92px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 8px rgba(0,0,0,.55)">${slot.name}</span>
+      </button>`;
+    }
+    return `<button type="button" onclick="pickLineupPos('${pos.id}')" style="position:absolute;top:${pos.top};left:${pos.left};transform:translate(-50%,-50%);background:rgba(6,16,12,.72);color:#eaffec;border:2px dashed rgba(98,245,58,.85);border-radius:14px;padding:5px 9px;font-size:.68rem;font-weight:800;white-space:nowrap;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px">
+      <span style="font-size:1rem">${pos.icon}</span>
+      <span>${pos.label}</span>
+    </button>`;
   }).join('');
 
   const listWrap = document.getElementById('lineupList');
-  const entries = LINEUP_POS.filter(p => b.lineup[p.id]).map(p => `<div class="item-row" style="margin:0;padding:6px 10px"><span>${p.icon} ${p.label}</span><b>${b.lineup[p.id]}</b></div>`).join('');
-  listWrap.innerHTML = entries || '<div style="font-size:.78rem;color:var(--mut);text-align:center">لسه محدش اختار مركزه — ابعت الرابط لصحابك!</div>';
+  const entries = LINEUP_POS.filter(p => b.lineup[p.id]).map(p => {
+    const slot = getSlotObj(b.lineup[p.id]);
+    const miniAv = renderAvatarHtml(slot.avatar, slot.name, 26, '1.5px solid #62f53a');
+    return `<div class="item-row" style="margin:0;padding:6px 10px;align-items:center">
+      <span style="display:flex;align-items:center;gap:8px">${miniAv}<b>${slot.name}</b></span>
+      <span style="font-size:.78rem;color:#c9ffd0">${p.icon} ${p.label}</span>
+    </div>`;
+  }).join('');
+  listWrap.innerHTML = entries || '<div style="font-size:.78rem;color:var(--mut);text-align:center">لسه محدش اختار مركزه — ابعت الرابط والكود لصحابك!</div>';
 
   const shareBtn = document.getElementById('btnShareLineup');
   if (shareBtn) {
     shareBtn.onclick = async () => {
       const shareUrl = `${location.origin}${location.pathname}?lineup=${encodeURIComponent(b.id)}&code=${encodeURIComponent(code)}`;
-      const msg = `يلا بينا على ${b.pitchName} يوم ${b.date} الساعة ${hLbl(b.hour)} ⚽\nادخل واختار مركزك في التشكيلة:\n${shareUrl}`;
+      const msg = `يلا بينا على ${b.pitchName} يوم ${b.date} الساعة ${hLbl(b.hour)} ⚽\nكود الدخول للتشكيلة: ${code}\nادخل واختار مركزك بصورتك واسمك:\n${shareUrl}`;
       if (navigator.share) {
         try { await navigator.share({ title: 'تشكيلة الماتش - ساكورا', text: msg, url: shareUrl }); return; } catch (_) {}
       }
-      try { await navigator.clipboard.writeText(msg); toast('تم نسخ رابط التشكيلة — ابعته لصحابك واتساب ✓'); }
+      try { await navigator.clipboard.writeText(msg); toast('تم نسخ رابط التشكيلة + الكود — ابعته لصحابك واتساب ✓'); }
       catch (_) { prompt('انسخ رابط التشكيلة:', shareUrl); }
     };
   }
   document.getElementById('lineupModal').style.display = 'flex';
 };
 
+window.submitLineupCode = function() {
+  const b = (DB.bookings || []).find(x => x.id === currentLineupBookingId);
+  if (!b) return;
+  const entered = (document.getElementById('lineupCodeInput').value || '').trim().toUpperCase();
+  const real = ensureInviteCode(b);
+  if (!entered || entered !== real) {
+    return toast && toast('🚫 الكود غلط! اتأكد من الكود مع صاحب الحجز أو صاحب الملعب.');
+  }
+  currentLineupPendingCode = entered;
+  openLineup(b.id, entered);
+};
+
 window.pickLineupPos = function(posId) {
   const b = (DB.bookings || []).find(x => x.id === currentLineupBookingId);
   if (!b) return;
   if (!b.lineup) b.lineup = {};
-  const defaultName = (user && user.name) || '';
-  const nm = prompt('اكتب اسمك اللي هيظهر في المركز ده (أو سيبه فاضي لإلغاء المركز):', b.lineup[posId] || defaultName);
-  if (nm === null) return;
-  const clean = nm.trim();
-  if (!clean) delete b.lineup[posId];
-  else b.lineup[posId] = clean;
+
+  const myPhone = (user && user.phone) || '';
+  const prof = myPhone ? getProfileData(myPhone) : { name: '', phone: '', avatar: '' };
+  const myName = (prof.name || (user && user.name) || '').trim();
+  const existing = getSlotObj(b.lineup[posId]);
+
+  if (existing && myPhone && existing.phone === myPhone) {
+    if (confirm('عايز تشيل اسمك وصورتك من المركز ده؟')) {
+      delete b.lineup[posId];
+      if (typeof save === 'function') save();
+      openLineup(b.id, currentLineupPendingCode || b.inviteCode);
+      toast && toast('تم إلغاء مركزك من التشكيلة');
+    }
+    return;
+  }
+
+  if (existing && (!myPhone || existing.phone !== myPhone)) {
+    return toast && toast(`⚠️ المركز ده محجوز لـ «${existing.name}»! اختار مركز تاني فاضي.`);
+  }
+
+  let finalName = myName;
+  if (!finalName) {
+    const nm = prompt('اكتب اسمك اللي هيظهر في التشكيلة:', '');
+    if (!nm || !nm.trim()) return;
+    finalName = nm.trim();
+  }
+
+  // لاعب واحد = مركز واحد فقط
+  Object.keys(b.lineup).forEach(k => {
+    const sl = getSlotObj(b.lineup[k]);
+    if (!sl) return;
+    if ((myPhone && sl.phone === myPhone) || (!myPhone && sl.name === finalName)) {
+      delete b.lineup[k];
+    }
+  });
+
+  b.lineup[posId] = {
+    name: finalName,
+    phone: myPhone,
+    avatar: prof.avatar || (user && user.avatar) || ''
+  };
   if (typeof save === 'function') save();
-  const params = new URLSearchParams(location.search);
-  openLineup(b.id, params.get('code') || b.inviteCode);
-  if (typeof toast === 'function') toast(clean ? 'تم تسجيلك في التشكيلة ✓' : 'تم إلغاء المركز');
+  openLineup(b.id, currentLineupPendingCode || b.inviteCode);
+  if (typeof toast === 'function') toast('تم تسجيلك في مركز واحد بالتشكيلة ✓');
 };
 
-// Auto-open shared lineup link ONLY if matching booking id + secret invite code
 window.addEventListener('load', () => {
   setTimeout(() => {
     const params = new URLSearchParams(location.search);
     const lid = params.get('lineup');
-    const lcode = params.get('code');
-    if (lid && lcode) openLineup(lid, lcode);
+    const lcode = params.get('code') || '';
+    if (lid) {
+      currentLineupPendingCode = lcode;
+      openLineup(lid, lcode);
+    }
   }, 800);
 });
 </script>
@@ -1401,28 +1690,74 @@ window.addEventListener('load', () => {
   const portal = (params.get('portal') || 'player').toLowerCase();
   window.SAKORA_PORTAL = portal;
 
+  window.openYallaChoices = function() {
+    const w = document.getElementById('yallaWelcome');
+    const t = document.getElementById('yallaTwoBars');
+    const f = document.getElementById('authFormCard');
+    if (w) w.style.display = 'none';
+    if (t) t.style.display = 'block';
+    if (f) f.style.display = 'none';
+  };
+  window.backToYallaWelcome = function() {
+    const w = document.getElementById('yallaWelcome');
+    const t = document.getElementById('yallaTwoBars');
+    const f = document.getElementById('authFormCard');
+    if (w) w.style.display = 'block';
+    if (t) t.style.display = 'none';
+    if (f) f.style.display = 'none';
+  };
+  window.chooseYallaMode = function(mode) {
+    const w = document.getElementById('yallaWelcome');
+    const t = document.getElementById('yallaTwoBars');
+    const f = document.getElementById('authFormCard');
+    const title = document.getElementById('authFormTitle');
+    const sub = document.getElementById('authFormSub');
+    if (w) w.style.display = 'none';
+    if (t) t.style.display = 'none';
+    if (f) f.style.display = 'block';
+    if (title) title.textContent = mode === 'login' ? '🔑 تسجيل دخول' : '✨ إنشاء حساب جديد';
+    if (sub) sub.textContent = mode === 'login' ? 'اكتب رقم موبايلك والباسورد للدخول' : 'سجل بياناتك مرة واحدة وابدأ الحجز فورًا';
+    if (window.setAuthMode) window.setAuthMode(mode);
+  };
+
   window.applyPortalLock = function() {
     const rp = document.getElementById('rPlayer');
     const rpt = document.getElementById('rPitch');
     const ro = document.getElementById('rOwner');
     const tabs = document.getElementById('authModeTabs');
+    const w = document.getElementById('yallaWelcome');
+    const t = document.getElementById('yallaTwoBars');
+    const f = document.getElementById('authFormCard');
+    const bt = document.getElementById('btnBackTwoBars');
     if (portal === 'partner') {
+      if (w) w.style.display = 'none';
+      if (t) t.style.display = 'none';
+      if (f) f.style.display = 'block';
+      if (bt) bt.style.display = 'none';
       if (rp) rp.style.display = 'none';
       if (ro) ro.style.display = 'none';
       if (rpt) { rpt.style.display = ''; rpt.click(); }
       if (tabs) tabs.style.display = 'none';
       if (window.setAuthMode) window.setAuthMode('login');
     } else if (portal === 'owner') {
+      if (w) w.style.display = 'none';
+      if (t) t.style.display = 'none';
+      if (f) f.style.display = 'block';
+      if (bt) bt.style.display = 'none';
       if (rp) rp.style.display = 'none';
       if (rpt) rpt.style.display = 'none';
       if (ro) { ro.style.display = ''; ro.click(); }
       if (tabs) tabs.style.display = 'none';
       if (window.setAuthMode) window.setAuthMode('login');
     } else {
+      if (w) w.style.display = 'block';
+      if (t) t.style.display = 'none';
+      if (f) f.style.display = 'none';
+      if (bt) bt.style.display = 'block';
       if (rpt) rpt.style.display = 'none';
       if (ro) ro.style.display = 'none';
-      if (rp) { rp.style.display = ''; rp.click(); }
-      if (tabs) tabs.style.display = '';
+      if (rp) { rp.style.display = 'none'; rp.click(); }
+      if (tabs) tabs.style.display = 'none';
     }
   };
 
