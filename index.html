@@ -459,7 +459,7 @@ const initDB=()=>({
   bookings:[]
 });
 let DB=JSON.parse(localStorage.getItem(KEY)||'null')||initDB();
-const save=()=>localStorage.setItem(KEY,JSON.stringify(DB));if(window.sakoraPushCloud)window.sakoraPushCloud(DB);
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(DB));if(window.sakoraPushCloud)window.sakoraPushCloud(DB);};
 let user=JSON.parse(localStorage.getItem('sakora_user')||'null');
 let rolePick='player',selArea='الكل',selAmen='الكل',selPitch=DB.pitches[0].id,pickedHour=null,ownerViewPitch=DB.pitches[0].id;
 const $=id=>document.getElementById(id);
@@ -568,7 +568,7 @@ setTimeout(()=>{
 },400);
 
 
-const APP_VERSION='28';
+const APP_VERSION='29';
 async function checkAppUpdate(){
   try{
     const r=await fetch('./version.txt?t='+Date.now(),{cache:'no-store'});
@@ -720,7 +720,7 @@ function renderRoom(){
   });
   const aw=$('roomAudit');
   if(aw){
-    const pid=roomPitchId||(user&&user.pitchId)||(DB.pitches[0]&&DB.pitches[0].id);
+    const pid=(typeof activeId!=='undefined'&&activeId)||(user&&user.pitchId)||(DB.pitches[0]&&DB.pitches[0].id);
     const al=(DB.audit||[]).filter(x=>!pid||x.pitchId===pid);
     aw.innerHTML=al.length?al.map(x=>`<div class="item-row"><div><b>${x.action}</b> — ${x.player} (${x.slot})<div style="font-size:.76rem;color:var(--mut)">بواسطة: <b>${x.byName}</b> (${x.byRole}) • ${x.when}</div></div></div>`).join(''):'<p style="color:var(--mut);font-size:.82rem">لسه مفيش معاملات متسجلة في الغرفة دي.</p>';
   }
@@ -913,10 +913,6 @@ function start(){
 }
 start();
 </script>
-
-
-  </div>
-</div>
 
 
 <script>
