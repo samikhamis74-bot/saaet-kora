@@ -362,20 +362,6 @@ try {
       <div id="myBooks"></div>
     </div>
 
-    <div class="card" style="border-color:#62f53a">
-      <h3 style="margin:0 0 6px">🤝 ماتشات مفتوحة (كمّل فريقك)</h3>
-      <p style="font-size:.78rem;color:var(--mut);margin:0 0 8px">حجزت وناقصك لعيبة؟ انشر ماتشك وأي لاعب قريب ينضم فورًا.</p>
-      <div style="display:grid;gap:6px;margin-bottom:10px">
-        <input id="omPitch" placeholder="اسم الملعب والمنطقة (مثلاً: الأبطال - الحي السادس)">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-          <input id="omWhen" placeholder="المعاد (مثلاً: النهارده 8 م)">
-          <input id="omNeed" type="number" min="1" max="14" value="2" placeholder="ناقص كام لاعب؟">
-        </div>
-        <button type="button" onclick="addOpenMatch()" style="width:100%">➕ نشر ماتش مفتوح</button>
-      </div>
-      <div id="openMatchesList" style="display:grid;gap:8px"></div>
-    </div>
-
     <div class="card" style="margin-top:12px">
       <h3 style="margin:0 0 6px">🏟️ اقترح إضافة ملعب جديد</h3>
       <p style="font-size:.78rem;color:var(--mut);margin:0 0 8px">ملعبك مش ظاهر في البحث؟ ابعته للأونر وهيتضاف فورًا.</p>
@@ -396,7 +382,7 @@ try {
   <button data-v="vHome" class="active"><span>🏠</span><span>الرئيسية</span></button>
   <button data-v="vMalaby"><span>💬</span><span>ملعبي</span></button>
   <button data-v="vConsult" class="center" title="VIP — جروب الملاك" style="font-size:.82rem;font-weight:900">VIP</button>
-  <button data-v="vOpenMatches"><span>🤝</span><span>كمّل فريقك</span></button>
+  <button data-v="vOpenMatches"><span>📅</span><span>حجوزاتي</span></button>
   <button data-v="vMy"><span>👤</span><span>حسابي</span></button>
 </nav>
 
@@ -580,7 +566,7 @@ setTimeout(()=>{
 },400);
 
 
-const APP_VERSION='30';
+const APP_VERSION='31';
 async function checkAppUpdate(){
   try{
     const r=await fetch('./version.txt?t='+Date.now(),{cache:'no-store'});
@@ -692,7 +678,10 @@ function renderMy(){
   list.forEach(b=>{
     w.innerHTML+=`<div class="item-row">
       <div><b>${b.pitchName}</b><div style="font-size:.82rem;color:var(--mut)">${b.date} • ${hLbl(b.hour)} • ${b.price} ج (${b.pay})</div></div>
-      <span class="badge" style="color:${b.status==='ok'?'#86efac':'#fde68a'}">${b.status==='ok'?'مؤكد ✓':'⏳ منتظر'}</span>
+      <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end">
+        <span class="badge" style="color:${b.status==='ok'?'#86efac':'#fde68a'}">${b.status==='ok'?'مؤكد ✓':'⏳ منتظر'}</span>
+        ${b.status==='ok'?`<button type="button" class="sm" onclick="openLineup('${b.id}')">⚽ التشكيلة ومشاركة</button>`:''}
+      </div>
     </div>`;
   });
 }
@@ -1253,6 +1242,114 @@ window.setAuthMode = function(mode) {
   if (inPass2) inPass2.classList.toggle('hide', !isSignup);
   if (btn) btn.textContent = isSignup ? '✨ إنشاء حساب ودخول الآن' : '🔑 دخول آمن الآن';
 };
+</script>
+
+<div id="lineupModal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.88);align-items:center;justify-content:center;padding:12px;overflow-y:auto">
+  <div class="card" style="width:100%;max-width:440px;margin:0;border-color:#62f53a">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3 style="margin:0">⚽ تشكيلة الفريق — اختار مركزك</h3>
+      <button type="button" class="sm sec" onclick="document.getElementById('lineupModal').style.display='none'">✕</button>
+    </div>
+    <div id="lineupMeta" style="font-size:.8rem;color:#c9ffd0;margin-bottom:8px"></div>
+    <div style="position:relative;width:100%;height:300px;border-radius:14px;background:repeating-linear-gradient(0deg,#187a32 0,#187a32 28px,#14682b 28px,#14682b 56px);border:2px solid rgba(255,255,255,.75);overflow:hidden;margin-bottom:10px">
+      <div style="position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(255,255,255,.65)"></div>
+      <div style="position:absolute;left:50%;top:50%;width:64px;height:64px;border:2px solid rgba(255,255,255,.65);border-radius:50%;transform:translate(-50%,-50%)"></div>
+      <div id="lineupDots"></div>
+    </div>
+    <div style="font-size:.78rem;color:var(--mut);text-align:center;margin-bottom:8px">دوس على أي نقطة في الملعب لتسجيل اسمك في المركز — والحجز مؤكد تمامًا حتى لو أصحابك ما سجلوش!</div>
+    <button type="button" id="btnShareLineup" style="width:100%;margin-bottom:8px">📲 مشاركة رابط التشكيلة لصحابك</button>
+    <div id="lineupList" style="display:grid;gap:5px;max-height:140px;overflow-y:auto"></div>
+  </div>
+</div>
+
+
+<script>
+const LINEUP_POS = [
+  { id: 'gk', label: 'جون', icon: '🧤', top: '86%', left: '50%' },
+  { id: 'dr', label: 'دفاع يمين', icon: '🛡️', top: '66%', left: '25%' },
+  { id: 'dl', label: 'دفاع شمال', icon: '🛡️', top: '66%', left: '75%' },
+  { id: 'mid', label: 'نص ملعب', icon: '⚙️', top: '48%', left: '50%' },
+  { id: 'rw', label: 'جناح يمين', icon: '⚡', top: '28%', left: '24%' },
+  { id: 'lw', label: 'جناح شمال', icon: '⚡', top: '28%', left: '76%' },
+  { id: 'st', label: 'هجوم', icon: '🎯', top: '16%', left: '50%' }
+];
+let currentLineupBookingId = null;
+
+function ensureInviteCode(b) {
+  if (!b.inviteCode) {
+    b.inviteCode = Math.random().toString(36).slice(2, 8).toUpperCase();
+    if (typeof save === 'function') save();
+  }
+  return b.inviteCode;
+}
+
+window.openLineup = function(bookingId, sharedCode) {
+  const b = (DB.bookings || []).find(x => x.id === bookingId);
+  if (!b) return toast && toast('الحجز غير موجود');
+  if (b.status !== 'ok') return toast && toast('التشكيلة بتفتح بعد تأكيد الحجز من صاحب الملعب');
+
+  const isOwnerOfBooking = user && (b.phone === user.phone || user.role === 'platform_owner' || (user.role === 'pitch_owner' && user.pitchId === b.pitchId));
+  const code = ensureInviteCode(b);
+  if (!isOwnerOfBooking && (!sharedCode || sharedCode !== code)) {
+    return toast && toast('🚫 الحجز ده خاص — لازم تفتحه من رابط الدعوة بتاع صاحب الحجز');
+  }
+
+  currentLineupBookingId = bookingId;
+  if (!b.lineup) b.lineup = {};
+
+  document.getElementById('lineupMeta').textContent = `${b.pitchName} • ${b.date} • ${hLbl(b.hour)} (الحجز مؤكد ✓)`;
+  const dotsWrap = document.getElementById('lineupDots');
+  dotsWrap.innerHTML = LINEUP_POS.map(pos => {
+    const taken = b.lineup[pos.id];
+    const bg = taken ? '#62f53a' : 'rgba(6,16,12,.85)';
+    const col = taken ? '#041a08' : '#ffffff';
+    return `<button type="button" onclick="pickLineupPos('${pos.id}')" style="position:absolute;top:${pos.top};left:${pos.left};transform:translate(-50%,-50%);background:${bg};color:${col};border:2px solid #62f53a;border-radius:999px;padding:4px 8px;font-size:.7rem;font-weight:900;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.45)">${pos.icon} ${taken ? taken : pos.label}</button>`;
+  }).join('');
+
+  const listWrap = document.getElementById('lineupList');
+  const entries = LINEUP_POS.filter(p => b.lineup[p.id]).map(p => `<div class="item-row" style="margin:0;padding:6px 10px"><span>${p.icon} ${p.label}</span><b>${b.lineup[p.id]}</b></div>`).join('');
+  listWrap.innerHTML = entries || '<div style="font-size:.78rem;color:var(--mut);text-align:center">لسه محدش اختار مركزه — ابعت الرابط لصحابك!</div>';
+
+  const shareBtn = document.getElementById('btnShareLineup');
+  if (shareBtn) {
+    shareBtn.onclick = async () => {
+      const shareUrl = `${location.origin}${location.pathname}?lineup=${encodeURIComponent(b.id)}&code=${encodeURIComponent(code)}`;
+      const msg = `يلا بينا على ${b.pitchName} يوم ${b.date} الساعة ${hLbl(b.hour)} ⚽\nادخل واختار مركزك في التشكيلة:\n${shareUrl}`;
+      if (navigator.share) {
+        try { await navigator.share({ title: 'تشكيلة الماتش - ساكورا', text: msg, url: shareUrl }); return; } catch (_) {}
+      }
+      try { await navigator.clipboard.writeText(msg); toast('تم نسخ رابط التشكيلة — ابعته لصحابك واتساب ✓'); }
+      catch (_) { prompt('انسخ رابط التشكيلة:', shareUrl); }
+    };
+  }
+  document.getElementById('lineupModal').style.display = 'flex';
+};
+
+window.pickLineupPos = function(posId) {
+  const b = (DB.bookings || []).find(x => x.id === currentLineupBookingId);
+  if (!b) return;
+  if (!b.lineup) b.lineup = {};
+  const defaultName = (user && user.name) || '';
+  const nm = prompt('اكتب اسمك اللي هيظهر في المركز ده (أو سيبه فاضي لإلغاء المركز):', b.lineup[posId] || defaultName);
+  if (nm === null) return;
+  const clean = nm.trim();
+  if (!clean) delete b.lineup[posId];
+  else b.lineup[posId] = clean;
+  if (typeof save === 'function') save();
+  const params = new URLSearchParams(location.search);
+  openLineup(b.id, params.get('code') || b.inviteCode);
+  if (typeof toast === 'function') toast(clean ? 'تم تسجيلك في التشكيلة ✓' : 'تم إلغاء المركز');
+};
+
+// Auto-open shared lineup link ONLY if matching booking id + secret invite code
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const params = new URLSearchParams(location.search);
+    const lid = params.get('lineup');
+    const lcode = params.get('code');
+    if (lid && lcode) openLineup(lid, lcode);
+  }, 800);
+});
 </script>
 </body>
 </html>
