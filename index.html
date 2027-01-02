@@ -208,15 +208,10 @@ try {
         <a id="bMapLink" target="_blank" style="color:var(--neon);font-size:.8rem;text-decoration:none;font-weight:700">📍 الخريطة</a>
       </div>
       <div class="field"><div class="goal l"></div><div class="goal r"></div></div>
-      <div class="grid2" style="margin-bottom:8px">
+      <div style="margin-bottom:8px">
+        <label style="font-size:.78rem;color:var(--mut);display:block;margin-bottom:4px">📅 اختار تاريخ الحجز:</label>
         <input id="bDate" type="date">
-        <select id="bPay">
-          <option value="فودافون كاش">📱 فودافون كاش</option>
-          <option value="إنستاباي">💳 إنستاباي</option>
-          <option value="كاش بالملعب">💵 كاش بالملعب</option>
-        </select>
       </div>
-      <input id="bRef" placeholder="رقم عملية التحويل (اختياري)" style="margin-bottom:10px">
       <div class="legend">
         <span><i style="background:rgba(34,197,94,.4)"></i>متاح</span>
         <span><i style="background:var(--neon)"></i>اختيارك</span>
@@ -224,7 +219,24 @@ try {
         <span><i style="background:#3a4a40"></i>محجوز</span>
       </div>
       <div class="seats" id="seatGrid"></div>
-      <button id="btnConfirmBook" style="width:100%;padding:14px;font-size:1.02rem;margin-top:6px">احجز الآن</button>
+
+      <!-- قسم الدفع الإلكتروني واضح قبل زر الحجز مباشرة -->
+      <div style="border:1px solid rgba(98,245,58,.45);border-radius:12px;padding:10px;background:#07170e;margin:10px 0 8px">
+        <div style="font-size:.84rem;font-weight:900;color:#d6ffe0;margin-bottom:7px">💳 اختار طريقة الدفع قبل تأكيد الحجز:</div>
+        <select id="bPay" style="display:none">
+          <option value="فودافون كاش">📱 فودافون كاش</option>
+          <option value="إنستاباي">💳 إنستاباي</option>
+          <option value="كاش بالملعب">💵 كاش بالملعب</option>
+        </select>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px">
+          <button type="button" id="payBtnVodafone" class="sm" onclick="pickPayMethod('فودافون كاش')" style="padding:10px 4px;font-size:.76rem">📱 فودافون كاش</button>
+          <button type="button" id="payBtnInsta" class="sm sec" onclick="pickPayMethod('إنستاباي')" style="padding:10px 4px;font-size:.76rem">💳 إنستاباي</button>
+          <button type="button" id="payBtnCash" class="sm sec" onclick="pickPayMethod('كاش بالملعب')" style="padding:10px 4px;font-size:.76rem">💵 كاش بالملعب</button>
+        </div>
+        <div id="payInfoBox" style="font-size:.78rem;color:#c9ffd0;background:rgba(98,245,58,.08);border:1px dashed rgba(98,245,58,.5);border-radius:9px;padding:8px;margin-bottom:7px;line-height:1.6"></div>
+        <input id="bRef" placeholder="اكتب رقم عملية التحويل الإلكتروني (فودافون كاش / إنستاباي)" style="margin:0">
+      </div>
+      <button id="btnConfirmBook" style="width:100%;padding:14px;font-size:1.02rem;margin-top:4px">✅ احجز الآن</button>
     </div>
 
     <div class="card" id="ratePitchCard" style="margin-top:12px">
@@ -394,10 +406,14 @@ try {
         <div id="pitchSeats"></div>
       </div>
       <div class="consult-chat" id="consultChat"></div>
-      <div class="row">
-        <input id="consultIn" placeholder="اكتب رسالة في الروم (متاح للاعيبة كدردشة فقط)..." style="flex:1">
+      <div id="consultLockNotice" style="display:none;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.45);border-radius:10px;padding:10px;font-size:.82rem;text-align:center;color:#fecaca;margin-top:8px">
+        🔒 الكتابة هنا للأونر وملاك الملاعب فقط — لو عايز تدردش ادخل <b>«💬 ملعبي»</b>
+      </div>
+      <div class="row" id="consultSendRow" style="margin-top:8px">
+        <input id="consultIn" placeholder="اكتب رسالة في روم الإدارة..." style="flex:1">
         <button class="sm" id="btnConsultSend">إرسال</button>
       </div>
+      <div style="font-size:.72rem;color:var(--mut);text-align:center;margin-top:6px">ملاحظة: غرفة الاستشارات حالياً دردشة كتابية وحالة مايك (بدون مكالمة صوتية مباشرة).</div>
     </div>
   </section>
 
@@ -668,7 +684,7 @@ setTimeout(()=>{
 },400);
 
 
-const APP_VERSION='41';
+const APP_VERSION='42';
 async function checkAppUpdate(){
   try{
     const r=await fetch('./version.txt?t='+Date.now(),{cache:'no-store'});
@@ -952,9 +968,12 @@ function renderConsult(){
 }
 window.toggleMic=k=>{micState[k]=!micState[k];renderConsult()};
 $('btnConsultSend').onclick=()=>{
+  if(!user || (user.role!=='platform_owner' && user.role!=='pitch_owner')){
+    return toast('🚫 الكتابة في روم الاستشارات للأونر وملاك الملاعب فقط!');
+  }
   const t=$('consultIn').value.trim();if(!t)return;
   if(!DB.consultChat)DB.consultChat=[];
-  const tag=user.role==='platform_owner'?'👑 الأونر':(user.role==='pitch_owner'?'🏟️ صاحب ملعب':'🏃 لاعب');
+  const tag=user.role==='platform_owner'?'👑 الأونر':'🏟️ صاحب ملعب';
   DB.consultChat.push({who:user.name+' ('+tag+')',txt:t});
   save();$('consultIn').value='';renderConsult();
 };
@@ -2001,6 +2020,69 @@ document.addEventListener('click', function(e) {
   if (btn) setTimeout(window.renderVipOwnerCard, 120);
 });
 window.addEventListener('load', () => setTimeout(window.renderVipOwnerCard, 900));
+</script>
+
+
+<script>
+window.pickPayMethod = function(val) {
+  const sel = document.getElementById('bPay');
+  if (sel) sel.value = val;
+  const bV = document.getElementById('payBtnVodafone');
+  const bI = document.getElementById('payBtnInsta');
+  const bC = document.getElementById('payBtnCash');
+  if (bV) bV.className = val === 'فودافون كاش' ? 'sm' : 'sm sec';
+  if (bI) bI.className = val === 'إنستاباي' ? 'sm' : 'sm sec';
+  if (bC) bC.className = val === 'كاش بالملعب' ? 'sm' : 'sm sec';
+
+  const info = document.getElementById('payInfoBox');
+  const ref = document.getElementById('bRef');
+  const p = (typeof DB !== 'undefined' && DB.pitches) ? (DB.pitches.find(x => x.id === (typeof selPitch !== 'undefined' ? selPitch : '')) || DB.pitches[0]) : null;
+  const num = (p && p.ownerPhone) ? p.ownerPhone : '01069969955';
+
+  if (val === 'كاش بالملعب') {
+    if (info) info.innerHTML = '💵 <b>الدفع نقداً عند الوصول للملعب.</b><br>اضغط «احجز الآن» وهيتبعت طلبك لصاحب الملعب فوراً.';
+    if (ref) ref.style.display = 'none';
+  } else {
+    if (info) info.innerHTML = `${val==='فودافون كاش'?'📱':'💳'} <b>دفع إلكتروني (${val}):</b> حوّل سعر الساعة على رقم <b>${num}</b> ثم اكتب رقم العملية بالأسفل واضغط «احجز الآن».`;
+    if (ref) { ref.style.display = 'block'; ref.placeholder = 'اكتب رقم عملية التحويل (' + val + ')'; }
+  }
+};
+
+// تحديث قفل الشات داخل VIP تلقائياً
+const _origRenderConsult = window.renderConsult;
+window.renderConsult = function() {
+  if (typeof _origRenderConsult === 'function') _origRenderConsult();
+  const canWrite = user && (user.role === 'platform_owner' || user.role === 'pitch_owner');
+  const row = document.getElementById('consultSendRow');
+  const notice = document.getElementById('consultLockNotice');
+  if (row) row.style.display = canWrite ? 'flex' : 'none';
+  if (notice) notice.style.display = canWrite ? 'none' : 'block';
+};
+
+// تشغيل اختيار الدفع الإلكتروني افتراضياً عند فتح شاشة الحجز
+const _origGo = window.go;
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    if (typeof pickPayMethod === 'function') pickPayMethod('فودافون كاش');
+  }, 500);
+});
+document.addEventListener('click', () => {
+  setTimeout(() => {
+    const vb = document.getElementById('vBook');
+    if (vb && !vb.classList.contains('hide')) {
+      const sel = document.getElementById('bPay');
+      if (sel) pickPayMethod(sel.value || 'فودافون كاش');
+    }
+    const vc = document.getElementById('vConsult');
+    if (vc && !vc.classList.contains('hide')) {
+      const canWrite = user && (user.role === 'platform_owner' || user.role === 'pitch_owner');
+      const row = document.getElementById('consultSendRow');
+      const notice = document.getElementById('consultLockNotice');
+      if (row) row.style.display = canWrite ? 'flex' : 'none';
+      if (notice) notice.style.display = canWrite ? 'none' : 'block';
+    }
+  }, 60);
+});
 </script>
 
 </body>
