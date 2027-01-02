@@ -1,0 +1,1800 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<script>window.SAKORA_FORCED_PORTAL="partner";</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>ساكورا ملاعب — بوابة أصحاب الملاعب</title>
+<style>
+:root{
+  --bg:#06100c;--bg2:#0b1b14;--card:#10251c;--card2:#153125;
+  --line:rgba(116,247,120,.16);--neon:#62f53a;--neon2:#22c55e;
+  --warn:#f59e0b;--red:#ef4444;--txt:#f2fff5;--mut:#8fb59c;
+}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:linear-gradient(180deg,rgba(6,16,12,.72) 0%,rgba(6,16,12,.90) 65%,#06100c 100%),url('./1798510890189.png') center/cover fixed no-repeat,radial-gradient(circle at top,#10311d 0%,#06100c 58%);color:var(--txt);min-height:100vh;padding-bottom:90px}
+header{position:sticky;top:0;z-index:20;background:rgba(6,16,12,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:1.15rem;letter-spacing:-.2px}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:var(--neon);box-shadow:0 0 12px var(--neon)}
+.badge{font-size:.72rem;padding:4px 9px;border-radius:999px;background:rgba(98,245,58,.15);color:var(--neon);font-weight:800;border:1px solid rgba(98,245,58,.3)}
+.wrap{max-width:540px;margin:0 auto;padding:12px}
+.card{background:linear-gradient(180deg,var(--card) 0%,var(--bg2) 100%);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.card h3{margin:0 0 10px;font-size:1rem;color:#c9ffd0;display:flex;align-items:center;gap:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input,select{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#07130e;color:var(--txt);font-size:.92rem;outline:none}
+input:focus,select:focus{border-color:var(--neon)}
+button{cursor:pointer;border:0;border-radius:12px;padding:11px 14px;font-weight:900;font-size:.92rem;background:linear-gradient(180deg,#7dff58,#3be022);color:#041a08;box-shadow:0 6px 18px rgba(98,245,58,.24)}
+button.sec{background:var(--card2);color:var(--txt);border:1px solid var(--line);box-shadow:none}
+button.warn{background:var(--warn);color:#1f1300;box-shadow:none}
+button.red{background:var(--red);color:#fff;box-shadow:none}
+button.sm{padding:7px 10px;font-size:.8rem;border-radius:9px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.chip{white-space:nowrap;padding:7px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--mut);font-size:.82rem;font-weight:800;cursor:pointer}
+.chip.active{background:rgba(98,245,58,.18);border-color:var(--neon);color:var(--neon)}
+.pitch-card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg2);margin-bottom:10px;cursor:pointer;transition:.15s}
+.pitch-card.sel{border-color:var(--neon);box-shadow:0 0 0 2px rgba(98,245,58,.22)}
+.pitch-card img{width:100%;height:132px;object-fit:cover;display:block;background:#07130e}
+.pitch-body{padding:10px 12px}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:.72rem;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.07);color:#d7f5dc}
+/* رسم الملعب العلوي زي التصميم */
+.field{position:relative;height:126px;border-radius:14px;background:repeating-linear-gradient(90deg,#1a7a32 0,#1a7a32 24px,#16692b 24px,#16692b 48px);border:2px solid rgba(255,255,255,.7);margin:8px 0 12px;overflow:hidden}
+.field::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;background:rgba(255,255,255,.7);transform:translateX(-50%)}
+.field::after{content:"";position:absolute;top:50%;left:50%;width:46px;height:46px;border:2px solid rgba(255,255,255,.7);border-radius:50%;transform:translate(-50%,-50%)}
+.goal{position:absolute;top:28%;bottom:28%;width:16px;border:2px solid rgba(255,255,255,.75)}
+.goal.l{left:-2px;border-left:0}.goal.r{right:-2px;border-right:0}
+/* شبكة المواعيد على طريقة فوكس سينما */
+.seats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}
+.seat{padding:9px 4px;border-radius:10px;text-align:center;font-weight:800;font-size:.82rem;border:1px solid var(--line);background:var(--card2);color:var(--txt);cursor:pointer}
+.seat small{display:block;font-size:.68rem;font-weight:600;color:var(--mut);margin-top:2px}
+.seat.free{border-color:rgba(98,245,58,.45);background:rgba(34,197,94,.14);color:#caffd2}
+.seat.picked{background:var(--neon);color:#041a08;border-color:var(--neon);box-shadow:0 0 14px rgba(98,245,58,.45)}
+.seat.picked small{color:#0b3b13}
+.seat.pend{background:rgba(245,158,11,.18);border-color:var(--warn);color:#fde68a}
+.seat.busy{background:rgba(255,255,255,.05);color:#5e7264;border-color:rgba(255,255,255,.06);cursor:not-allowed;text-decoration:line-through}
+.legend{display:flex;gap:10px;justify-content:center;font-size:.75rem;color:var(--mut);margin-bottom:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:4px;vertical-align:middle}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(8,20,15,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:6px 4px 10px;align-items:end}
+nav.tabs button{background:transparent;color:var(--mut);padding:5px 2px;font-size:.68rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:none}
+nav.tabs button.active{color:var(--neon)}
+nav.tabs button.center{transform:translateY(-10px);background:var(--neon);color:#041a08;width:54px;height:54px;border-radius:50%;justify-content:center;margin:0 auto;box-shadow:0 8px 22px rgba(98,245,58,.42);font-size:1.3rem}
+.item-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border-radius:12px;background:var(--card2);border:1px solid var(--line);margin-bottom:8px;flex-wrap:wrap}
+.hide{display:none!important}
+.toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--neon);color:#041a08;font-weight:900;padding:10px 18px;border-radius:12px;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+
+.mic-stage{text-align:center;padding:12px 6px}
+.mic-seat{display:inline-flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;border-radius:16px;background:var(--card2);border:1px solid var(--line);min-width:96px;position:relative}
+.mic-seat.owner{border:2px solid var(--neon);background:rgba(98,245,58,.12);min-width:140px;margin:0 auto 12px}
+.mic-seat.speaking{box-shadow:0 0 0 3px rgba(98,245,58,.55);border-color:var(--neon)}
+.mic-av{width:46px;height:46px;border-radius:50%;background:#0b2316;display:flex;align-items:center;justify-content:center;font-size:1.35rem;border:2px solid var(--line)}
+.mic-seat.owner .mic-av{width:56px;height:56px;border-color:var(--neon);font-size:1.6rem}
+.mic-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.mic-btn{padding:4px 8px;font-size:.7rem;border-radius:999px;font-weight:800;border:0;cursor:pointer}
+.mic-btn.on{background:var(--neon);color:#041a08}
+.mic-btn.off{background:#374151;color:#e5e7eb}
+.consult-chat{max-height:170px;overflow-y:auto;background:#07130e;border:1px solid var(--line);border-radius:12px;padding:8px;margin:8px 0}
+.consult-msg{padding:6px 9px;border-radius:9px;background:var(--card2);margin-bottom:5px;font-size:.84rem}
+
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+window.SAKORA_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyD3Q92jsniYOhtNKKmKcH8IDOgHNusYoGs",
+  authDomain: "sakora-848f3.firebaseapp.com",
+  projectId: "sakora-848f3",
+  storageBucket: "sakora-848f3.firebasestorage.app",
+  messagingSenderId: "522323175915",
+  appId: "1:522323175915:web:3d406be2fc3b9b9ce511ae",
+  measurementId: "G-MPQ64TN96C"
+};
+try {
+  if (window.firebase && !firebase.apps.length) {
+    firebase.initializeApp(window.SAKORA_FIREBASE_CONFIG);
+    window.sakoraCloudDb = firebase.firestore();
+  }
+} catch (e) {
+  console.warn("Firebase init skipped:", e);
+}
+</script>
+<link rel="manifest" href="./manifest-partner.json">
+<meta name="theme-color" content="#0b2e1a">
+</head>
+<body>
+
+<header>
+  <div class="brand"><span class="dot"></span> ساكورا <span class="badge" id="roleBadge">لاعب</span></div>
+  <div class="row" style="gap:6px">
+    <button class="sm sec" id="btnShareApp" title="شارك التطبيق">📲 مشاركة</button>
+    <button class="sm hide" id="btnTopAdmin" onclick="go('vAdmin');if(window.renderOwnerPitchEditor)renderOwnerPitchEditor();if(window.renderOwnerSuggestions)renderOwnerSuggestions();" title="لوحة الأونر">👑 الأونر</button>
+    <button class="sm sec hide" id="btnTopRoom" onclick="go('vRoom')" title="غرفة الملعب">🔒 الغرفة</button>
+    <button class="sm sec hide" id="btnOpenSettings" onclick="document.getElementById('settingsModal').style.display='flex'" title="الإعدادات والصيانة">⚙️</button>
+    <button class="sm sec" id="btnSwitch">خروج</button>
+  </div>
+</header>
+
+<!-- شاشة الدخول السريعة -->
+<div id="authView" class="wrap">
+  <!-- واجهة يلا شوت - ساكورا الترحيبية للعملاء -->
+  <div id="yallaWelcome" style="position:fixed;inset:0;z-index:50;background:#040d08 url('./welcome_bg.jpg') center center/cover no-repeat;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 24px 68px">
+    <button type="button" onclick="openYallaChoices()" style="width:auto;min-width:190px;max-width:78%;padding:12px 34px;font-size:1.05rem;font-weight:900;border-radius:999px;background:linear-gradient(90deg,#3be822,#62f53a,#22c55e);color:#041a08;border:2px solid rgba(255,255,255,.55);box-shadow:0 8px 28px rgba(0,0,0,.55),0 0 22px rgba(98,245,58,.6);cursor:pointer;letter-spacing:.3px">
+      يلا شوط
+    </button>
+  </div>
+
+  <!-- الشريطين فقط تحت بعض: تسجيل دخول + إنشاء حساب -->
+  <div id="yallaTwoBars" class="card" style="display:none;text-align:center;margin-top:26px;border-color:#62f53a;padding:24px 16px">
+    <div style="font-size:2.2rem;margin-bottom:4px">⚽</div>
+    <h2 style="margin:0 0 18px;font-size:1.45rem">أهلاً بيك في ساكورا</h2>
+    <button type="button" onclick="chooseYallaMode('login')" style="width:100%;padding:16px;font-size:1.05rem;font-weight:900;margin-bottom:12px;border-radius:14px">
+      🔑 تسجيل دخول
+    </button>
+    <button type="button" class="sec" onclick="chooseYallaMode('signup')" style="width:100%;padding:16px;font-size:1.05rem;font-weight:900;border-radius:14px;border:2px solid #62f53a;color:#e6ffe9">
+      ✨ إنشاء حساب جديد
+    </button>
+    <button type="button" class="sec sm" onclick="backToYallaWelcome()" style="width:100%;margin-top:14px;opacity:.8">← رجوع لصفحة يلا شوت</button>
+  </div>
+
+  <!-- نموذج البيانات الفعلية -->
+  <div id="authFormCard" class="card" style="display:none;text-align:center;margin-top:18px;border-color:rgba(98,245,58,.4)">
+    <div style="font-size:2.1rem">⚽</div>
+    <h2 id="authFormTitle" style="margin:6px 0 4px;font-size:1.45rem">ساكورا</h2>
+    <p id="authFormSub" style="color:var(--mut);margin:0 0 14px;font-size:.86rem">احجز ملعبك في ثواني</p>
+    <div class="grid2" style="margin-bottom:10px">
+      <button type="button" id="rPlayer">🏃 لاعب</button>
+      <button type="button" id="rPitch" class="sec">🏟️ صاحب ملعب</button>
+    </div>
+    <button type="button" id="rOwner" class="sec" style="width:100%;margin-bottom:12px">👑 الأونر (صاحب المنصة — دخول كل الغرف)</button>
+
+    <div id="pitchPickWrap" class="hide" style="margin-bottom:10px;text-align:right">
+      <label style="font-size:.8rem;color:var(--mut)">اختار غرفتك (ملعبك فقط):</label>
+      <select id="loginPitchSel" style="margin-bottom:6px"></select>
+      <input id="loginRoomCode" type="password" placeholder="اكتب كود الغرفة السري">
+    </div>
+    <div id="authModeTabs" class="grid2" style="margin-bottom:10px">
+      <button type="button" id="mLogin" class="sec" onclick="setAuthMode('login')">🔑 تسجيل دخول</button>
+      <button type="button" id="mSignup" onclick="setAuthMode('signup')">✨ حساب جديد</button>
+    </div>
+    <div style="display:grid;gap:8px;text-align:right">
+      <input id="inName" placeholder="الاسم الكامل">
+      <input id="inPhone" type="tel" placeholder="رقم الموبايل (عليه واتساب)">
+      <input id="inPass" type="password" placeholder="كلمة المرور (4 أرقام أو حروف على الأقل)">
+      <input id="inPass2" type="password" placeholder="تأكيد كلمة المرور">
+      <button type="button" id="btnEnter" style="padding:13px;font-size:1rem">✨ إنشاء حساب ودخول الآن</button>
+      <button type="button" id="btnForgotPass" class="sec sm" style="width:100%">🔑 نسيت الباسورد؟ (إرسال على واتساب)</button>
+      <button type="button" id="btnBackTwoBars" class="sec sm" onclick="openYallaChoices()" style="width:100%;opacity:.85">← رجوع للاختيار</button>
+    </div>
+  </div>
+</div>
+
+<main id="appView" class="wrap hide">
+  <!-- 1) الرئيسية: المناطق والملاعب زي فوكس سينما -->
+  <section id="vHome">
+    <div class="card">
+      <h3>📍 اختار منطقتك (الملاعب المتاحة)</h3>
+      <div class="chips" id="areaChips"></div>
+      <div class="chips" id="amenChips"></div>
+            <div style="margin:8px 0 10px">
+        <div style="font-size:.8rem;color:#c9ffd0;font-weight:800;margin-bottom:6px">🏆 البطولات الأكثر متابعة</div>
+        <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px">
+          <a href="https://www.google.com/search?q=دوري+أبطال+أوروبا+مباشر" target="_blank" style="text-decoration:none;flex:0 0 auto;text-align:center;color:#fff;font-size:.72rem"><div style="width:48px;height:48px;border-radius:50%;background:#0a1c13;border:1px solid var(--neon);display:flex;align-items:center;justify-content:center;margin:0 auto 4px;font-size:1.3rem">🌟</div>أبطال أوروبا</a>
+          <a href="https://www.google.com/search?q=الدوري+الإنجليزي+مباشر" target="_blank" style="text-decoration:none;flex:0 0 auto;text-align:center;color:#fff;font-size:.72rem"><div style="width:48px;height:48px;border-radius:50%;background:#0a1c13;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;margin:0 auto 4px;font-size:1.3rem">🦁</div>الإنجليزي</a>
+          <a href="https://www.google.com/search?q=الدوري+الإسباني+مباشر" target="_blank" style="text-decoration:none;flex:0 0 auto;text-align:center;color:#fff;font-size:.72rem"><div style="width:48px;height:48px;border-radius:50%;background:#0a1c13;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;margin:0 auto 4px;font-size:1.3rem">🔥</div>الإسباني</a>
+          <a href="https://www.google.com/search?q=الدوري+الإيطالي+مباشر" target="_blank" style="text-decoration:none;flex:0 0 auto;text-align:center;color:#fff;font-size:.72rem"><div style="width:48px;height:48px;border-radius:50%;background:#0a1c13;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;margin:0 auto 4px;font-size:1.3rem">🇮🇹</div>الإيطالي</a>
+          <a href="https://www.google.com/search?q=الدوري+المصري+مباشر" target="_blank" style="text-decoration:none;flex:0 0 auto;text-align:center;color:#fff;font-size:.72rem"><div style="width:48px;height:48px;border-radius:50%;background:#0a1c13;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;margin:0 auto 4px;font-size:1.3rem">🇪🇬</div>المصري</a>
+        </div>
+        <div style="font-size:.8rem;color:#c9ffd0;font-weight:800;margin:8px 0 6px">⚽ الأندية الأكثر بحثًا (آخر الأخبار)</div>
+        <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">
+          <a href="https://www.google.com/search?q=أخبار+ريال+مدريد+اليوم" target="_blank" style="text-decoration:none;flex:0 0 auto;text-align:center;color:#fff;font-size:.72rem"><div style="width:46px;height:46px;border-radius:50%;background:#0a1c13;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;margin:0 auto 4px">👑</div>ريال مدريد</a>
+          <a href="https://www.google.com/search?q=أخبار+برشلونة+اليوم" target="_blank" style="text-decoration:none;flex:0 0 auto;text-align:center;color:#fff;font-size:.72rem"><div style="width:46px;height:46px;border-radius:50%;background:#0a1c13;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;margin:0 auto 4px">🔵</div>برشلونة</a>
+          <a href="https://www.google.com/search?q=أخبار+الأهلي+المصري+اليوم" target="_blank" style="text-decoration:none;flex:0 0 auto;text-align:center;color:#fff;font-size:.72rem"><div style="width:46px;height:46px;border-radius:50%;background:#0a1c13;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;margin:0 auto 4px">🦅</div>الأهلي</a>
+          <a href="https://www.google.com/search?q=أخبار+الزمالك+اليوم" target="_blank" style="text-decoration:none;flex:0 0 auto;text-align:center;color:#fff;font-size:.72rem"><div style="width:46px;height:46px;border-radius:50%;background:#0a1c13;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;margin:0 auto 4px">⚪</div>الزمالك</a>
+          <a href="https://www.google.com/search?q=أخبار+ليفربول+اليوم" target="_blank" style="text-decoration:none;flex:0 0 auto;text-align:center;color:#fff;font-size:.72rem"><div style="width:46px;height:46px;border-radius:50%;background:#0a1c13;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;margin:0 auto 4px">🔴</div>ليفربول</a>
+          <a href="https://www.google.com/search?q=أخبار+أرسنال+اليوم" target="_blank" style="text-decoration:none;flex:0 0 auto;text-align:center;color:#fff;font-size:.72rem"><div style="width:46px;height:46px;border-radius:50%;background:#0a1c13;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;margin:0 auto 4px">💣</div>أرسنال</a>
+        </div>
+      </div>
+      <div id="homePitches"></div>
+    </div>
+
+    <div>
+    </div>
+  </section>
+
+  <!-- 2) شاشة الحجز المرئية زي التليفون -->
+  <section id="vBook" class="hide">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:4px">
+        <h3 style="margin:0" id="bPitchName">الملعب</h3>
+        <a id="bMapLink" target="_blank" style="color:var(--neon);font-size:.8rem;text-decoration:none;font-weight:700">📍 الخريطة</a>
+      </div>
+      <div class="field"><div class="goal l"></div><div class="goal r"></div></div>
+      <div class="grid2" style="margin-bottom:8px">
+        <input id="bDate" type="date">
+        <select id="bPay">
+          <option value="فودافون كاش">📱 فودافون كاش</option>
+          <option value="إنستاباي">💳 إنستاباي</option>
+          <option value="كاش بالملعب">💵 كاش بالملعب</option>
+        </select>
+      </div>
+      <input id="bRef" placeholder="رقم عملية التحويل (اختياري)" style="margin-bottom:10px">
+      <div class="legend">
+        <span><i style="background:rgba(34,197,94,.4)"></i>متاح</span>
+        <span><i style="background:var(--neon)"></i>اختيارك</span>
+        <span><i style="background:var(--warn)"></i>منتظر</span>
+        <span><i style="background:#3a4a40"></i>محجوز</span>
+      </div>
+      <div class="seats" id="seatGrid"></div>
+      <button id="btnConfirmBook" style="width:100%;padding:14px;font-size:1.02rem;margin-top:6px">احجز الآن</button>
+    </div>
+
+    <div class="card" id="ratePitchCard" style="margin-top:12px">
+      <h3 style="margin:0 0 6px">⭐ قيّم الملعب ده</h3>
+      <p style="font-size:.78rem;color:var(--mut);margin:0 0 8px">دوس عدد النجوم — المتوسط بيتحدّث تلقائيًا قدام كل اللاعبين.</p>
+      <select id="ratePitchSel" style="width:100%;margin-bottom:8px"></select>
+      <div id="starPicker" style="display:flex;justify-content:center;gap:6px;margin:6px 0;flex-wrap:wrap">
+        <button type="button" class="sm sec" onclick="submitPitchRating(1)">⭐1</button>
+        <button type="button" class="sm sec" onclick="submitPitchRating(2)">⭐2</button>
+        <button type="button" class="sm sec" onclick="submitPitchRating(3)">⭐3</button>
+        <button type="button" class="sm sec" onclick="submitPitchRating(4)">⭐4</button>
+        <button type="button" class="sm" onclick="submitPitchRating(5)">⭐5</button>
+      </div>
+      <div id="rateSummary" style="font-size:.8rem;color:#c9ffd0;text-align:center"></div>
+    </div>
+    <div>
+    </div>
+  </section>
+
+  <!-- 3) حجوزاتي -->
+    <section id="vMy" class="hide">
+    <div class="card" style="border-color:rgba(98,245,58,.45)">
+      <h3 style="margin:0 0 12px">👤 حسابي — تعديل وحفظ البيانات الشخصية</h3>
+      <div style="text-align:center;margin-bottom:14px">
+        <label for="profAvatarInput" style="cursor:pointer;display:inline-block">
+          <div id="profAvatar" style="width:92px;height:92px;border-radius:50%;background:#0a84ff;color:#fff;font-size:2.2rem;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;border:3px solid #62f53a;overflow:hidden;box-shadow:0 0 18px rgba(98,245,58,.35)">S</div>
+          <div style="font-size:.82rem;color:#62f53a;font-weight:800">📷 اضغط هنا لاختيار / تغيير صورتك</div>
+        </label>
+        <input id="profAvatarInput" type="file" accept="image/*" style="display:none" onchange="onProfileAvatarPicked(event)">
+        <div style="font-size:.73rem;color:var(--mut);margin-top:4px">صورتك واسمك هيظهروا فوق مركزك في تشكيلة الفريق ⚽</div>
+      </div>
+      <div style="display:grid;gap:10px">
+        <div>
+          <label style="font-size:.78rem;color:var(--mut)">الاسم الكامل (هيظهر في التشكيلة)</label>
+          <input id="profName" placeholder="اكتب اسمك الكامل">
+        </div>
+        <div>
+          <label style="font-size:.78rem;color:var(--mut)">رقم الموبايل</label>
+          <input id="profPhone" type="tel" placeholder="01xxxxxxxxx">
+        </div>
+        <div>
+          <label style="font-size:.78rem;color:var(--mut)">البريد الإلكتروني (اختياري)</label>
+          <input id="profEmail" type="email" placeholder="name@gmail.com">
+        </div>
+        <div>
+          <label style="font-size:.78rem;color:var(--mut)">تاريخ الميلاد</label>
+          <input id="profBirth" type="date">
+        </div>
+        <button type="button" onclick="saveProfile()" style="width:100%;padding:14px;font-size:1.02rem;font-weight:900">💾 حفظ البيانات والصورة</button>
+        <div id="profSaveMsg" style="font-size:.82rem;color:#62f53a;text-align:center;min-height:18px;font-weight:700"></div>
+        <button type="button" class="sec" onclick="document.getElementById('btnSwitch').click()" style="width:100%">🚪 تسجيل خروج</button>
+        <button type="button" class="red sm" onclick="deleteMyAccount()" style="width:100%">🗑️ حذف الحساب</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4) غرفة الملعب المعزولة (لصاحب الملعب أو الأونر فقط) -->
+  <section id="vRoom" class="hide">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <h3 style="margin:0" id="roomTitle">🔒 غرفة الملعب</h3>
+        <select id="ownerRoomSel" class="hide" style="width:auto;padding:6px 10px;font-size:.82rem"></select>
+      </div>
+      <div id="roomStats" class="grid2" style="margin-bottom:10px"></div>
+      <div id="roomBookings"></div>
+      <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px"><h3 style="margin:0 0 8px">🧾 سجل التأكيدات والإلغاءات (مين عمل المعاملة)</h3><div id="roomAudit"></div></div>
+    </div>
+  </section>
+
+  <!-- 5) لوحة الأونر لإضافة ملاعب وشركاء جدد -->
+  <section id="vAdmin" class="hide">
+
+    <div class="card" style="border-color:#62f53a;background:#08170f;margin-bottom:12px">
+      <h3 style="margin:0 0 6px">💰 دفتر حسابات وإيرادات كل الملاعب (لا يمكن حذفه)</h3>
+      <p style="font-size:.76rem;color:var(--mut);margin:0 0 8px">أي حجز يأكده أي صاحب ملعب بيتنسخ هنا تلقائيًا للأبد — وممنوع على صاحب الملعب إلغاؤه أو مسحه.</p>
+      <div id="ownerLedgerTotal" style="font-size:.95rem;color:#62f53a;font-weight:900;margin-bottom:8px"></div>
+      <div id="ownerLedgerList" style="display:grid;gap:6px;max-height:260px;overflow-y:auto"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:12px">
+      <h3 style="margin:0 0 6px">🔗 اللينكات التلاتة المنفصلة للتطبيق</h3>
+      <div style="display:grid;gap:6px;font-size:.78rem">
+        <div style="padding:8px;border:1px solid var(--line);border-radius:10px"><b>1️⃣ لينك العملاء (حساب جديد ودخول فقط):</b><br><span id="lnkPlayer" style="color:#62f53a;word-break:break-all"></span></div>
+        <div style="padding:8px;border:1px solid var(--line);border-radius:10px"><b>2️⃣ لينك ملاك الملاعب (دخول فقط بدون تسجيل):</b><br><span id="lnkPartner" style="color:#62f53a;word-break:break-all"></span></div>
+        <div style="padding:8px;border:1px solid var(--line);border-radius:10px"><b>3️⃣ لينك الأونر (سامي فقط):</b><br><span id="lnkOwner" style="color:#62f53a;word-break:break-all"></span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>👑 إدارة ملاعب وشركاء ساكورا</h3>
+      <div class="card" style="margin:8px 0 12px;border-color:var(--neon);background:#08170f">
+        <h3 style="margin:0 0 6px;font-size:.98rem">✏️ تعديل الملاعب وأصحابها ومواعيدها</h3>
+        <p style="font-size:.78rem;color:var(--mut);margin:0 0 8px">عدّل اسم الملعب، المنطقة (كتابة حرة)، الأسعار، بيانات صاحبه، كود الغرفة، أو مواعيد العمل — واحفظ فورًا.</p>
+        <div id="ownerPitchEditorList" style="display:grid;gap:10px"></div>
+      </div>
+      <div class="card" style="margin:8px 0 12px;background:#0a1c13">
+        <h3 style="margin:0 0 6px;font-size:.95rem">📩 طلبات واقتراحات الملاعب الجديدة</h3>
+        <div id="ownerSuggestionsList" style="display:grid;gap:6px"></div>
+      </div>
+      <div style="display:grid;gap:8px">
+        <input id="npName" placeholder="اسم الملعب الجديد (مثال: ملعب النجوم)">
+        <input id="npArea" list="areaSuggest" placeholder="اكتب المنطقة أو الموقع">
+        <datalist id="areaSuggest">
+          <option value="الحي السادس"></option>
+          <option value="الحي الأول"></option>
+          <option value="الحي المتميز"></option>
+          <option value="الشيخ زايد"></option>
+        </datalist>
+        <div class="grid2">
+          <input id="npDay" type="number" placeholder="سعر الصبح" value="150">
+          <input id="npNight" type="number" placeholder="سعر بالليل" value="250">
+        </div>
+        <input id="npMap" placeholder="رابط الخريطة (اختياري)">
+        <input id="npOwnerName" placeholder="اسم مالك الملعب">
+        <div class="grid2">
+          <input id="npOwnerPhone" type="tel" placeholder="رقم مالك الملعب">
+          <input id="npRoomCode" placeholder="كود الغرفة السري (مثال: 1122)">
+        </div>
+        <button id="btnAddPitch">➕ إنشاء غرفة ملعب جديدة</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🔑 تغيير باسورد الأونر الرئيسي</h3>
+      <div class="row">
+        <input id="inNewOwnerPass" type="text" placeholder="اكتب الباسورد الجديد للأونر" style="flex:1">
+        <button class="sm" id="btnSaveOwnerPass" type="button">حفظ</button>
+      </div>
+      <div style="font-size:.76rem;color:var(--mut);margin-top:6px">الباسورد المبدئي لأول مرة هو: <b>202699</b> — غيّره هنا لأي رقم سري يعجبك.</div>
+    </div>
+
+    <div class="card">
+      <h3>🔄 تجديد باسورد لاعب برقم التليفون</h3>
+      <div style="display:grid;gap:8px">
+        <input id="resetPhone" type="tel" placeholder="رقم موبايل اللاعب (مثال: 010xxxxxxxx)">
+        <input id="resetNewPass" type="text" placeholder="الباسورد الجديد للاعب">
+        <div class="grid2">
+          <button id="btnResetPlayerPass" type="button">حفظ الباسورد الجديد</button>
+          <button id="btnSendNewPassWa" type="button" class="sec" style="background:#128c7e;color:#fff;border:0">💬 إرسال على واتساب</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6) روم استشارات (على شكل يلا لودو: الأونر فوق + مايك لكل ملعب وموظفه) -->
+  <section id="vConsult" class="hide">
+    <div class="card">
+      <h3>🎙 روم استشارات ملاك الملاعب</h3>
+      <div class="mic-stage">
+        <div id="ownerSeat"></div>
+        <div style="font-size:.78rem;color:var(--mut);margin-bottom:8px">مايكات أصحاب الملاعب وموظفيهم (بتتضاف تلقائي مع كل ملعب جديد):</div>
+        <div id="pitchSeats"></div>
+      </div>
+      <div class="consult-chat" id="consultChat"></div>
+      <div class="row">
+        <input id="consultIn" placeholder="اكتب رسالة في الروم (متاح للاعيبة كدردشة فقط)..." style="flex:1">
+        <button class="sm" id="btnConsultSend">إرسال</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="vMalaby" class="hide">
+    <div class="card" id="malabyGroupCard" style="border-color:#62f53a;background:#08170f">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+        <div>
+          <h3 style="margin:0">💬 جروب «ملعبي» (كل اللاعبين)</h3>
+          <div id="malabyStatus" style="font-size:.76rem;color:#c9ffd0">كل لاعب بيسجّل بينضم تلقائيًا للجروب</div>
+        </div>
+        <button id="btnToggleMalabyLock" class="sm warn hide" type="button" onclick="toggleMalabyLock()">🔒 قفل الدردشة</button>
+      </div>
+      <div id="malabyMessages" style="min-height:240px;max-height:52vh;overflow-y:auto;display:grid;gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px;background:#050f0a;margin-bottom:8px"></div>
+      <div id="malabyLockBanner" class="hide" style="padding:8px;border-radius:8px;background:rgba(255,80,80,.14);color:#ffb3b3;font-size:.8rem;text-align:center;margin-bottom:8px">🔒 الدردشة مغلقة حاليًا من قِبل الإدارة — تقدر تتابع الرسايل فقط.</div>
+      <div style="display:flex;gap:6px">
+        <input id="malabyInput" placeholder="اكتب رسالتك (مثلاً: ناقصين واحد في الأبطال 8 م!)" style="flex:1">
+        <button id="btnSendMalaby" class="sm" type="button" onclick="sendMalabyMsg()">إرسال</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="vOpenMatches" class="hide">
+    <div class="card" style="margin-bottom:12px">
+      <h3 style="margin:0 0 8px">📅 حجوزاتي</h3>
+      <div id="myBooks"></div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h3 style="margin:0 0 6px">🏟️ اقترح إضافة ملعب جديد</h3>
+      <p style="font-size:.78rem;color:var(--mut);margin:0 0 8px">ملعبك مش ظاهر في البحث؟ ابعته للأونر وهيتضاف فورًا.</p>
+      <div style="display:grid;gap:6px">
+        <input id="sgName" placeholder="اسم الملعب">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <input id="sgArea" placeholder="المنطقة / الموقع">
+          <input id="sgPhone" placeholder="رقم التواصل">
+        </div>
+        <button type="button" class="sec" onclick="addPitchSuggestion()" style="width:100%">📩 إرسال اقتراح الملعب</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="tabs hide" id="navBar" style="grid-template-columns:repeat(5,1fr)">
+  <button data-v="vHome" class="active"><span>🏠</span><span>الرئيسية</span></button>
+  <button data-v="vMalaby"><span>💬</span><span>ملعبي</span></button>
+  <button data-v="vConsult" class="center" title="VIP — جروب الملاك" style="font-size:.82rem;font-weight:900">VIP</button>
+  <button data-v="vOpenMatches"><span>📅</span><span>حجوزاتي</span></button>
+  <button data-v="vMy"><span>👤</span><span>حسابي</span></button>
+</nav>
+
+<div id="settingsModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:14px">
+  <div class="card" style="width:100%;max-width:420px;margin:0">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h3 style="margin:0">⚙️ الإعدادات والدعم الفني</h3>
+      <button class="sm sec" id="btnCloseSettings" onclick="document.getElementById('settingsModal').style.display='none'">✕</button>
+    </div>
+
+    <div style="display:grid;gap:8px">
+            <div style="text-align:center;background:#fff;border-radius:12px;padding:8px;margin-top:4px">
+        <img src="./sakora_qr.png" alt="باركود تطبيق ساكورا" style="max-width:200px;width:100%;height:auto;border-radius:8px;display:block;margin:0 auto">
+        <div style="color:#06100c;font-size:.76rem;font-weight:700;margin-top:4px">امسح الباركود لتثبيت التطبيق</div>
+      </div>
+      <button id="btnCopyAppLink" type="button">📲 نسخ / مشاركة رابط التطبيق لزملائك</button>
+      <a id="waSupportLink" target="_blank" style="text-decoration:none">
+        <button type="button" class="sec" style="width:100%;background:#128c7e;color:#fff;border:0">💬 واتساب الصيانة والدعم (01069969955)</button>
+      </a>
+
+      <div style="border-top:1px solid var(--line);padding-top:10px;margin-top:4px">
+        <strong style="font-size:.88rem;color:#c9ffd0">🛠️ الصيانة الذاتية (إصلاح تلقائي للتطبيق)</strong>
+        <p style="font-size:.78rem;color:var(--mut);margin:4px 0 8px">لو حصل أي تهنيج أو الشاشة ما بتتحدثش، دوس الزر ده هيصلّح الكاش ويجدّد التطبيق تلقائيًا.</p>
+        <button id="btnSelfRepair" type="button" class="warn" style="width:100%">🔧 إصلاح وتحديث التطبيق تلقائيًا</button>
+        <div id="repairLog" style="display:none;margin-top:8px;padding:8px 10px;border-radius:10px;background:#07130d;border:1px solid var(--line);font-size:.78rem;line-height:1.8;color:#c9ffd0;text-align:right"></div>
+      </div>
+
+      <div id="ownerWaEdit" class="hide" style="border-top:1px solid var(--line);padding-top:10px;margin-top:4px">
+        <label style="font-size:.8rem;color:var(--mut)">تعديل رقم واتساب الدعم (للأونر فقط):</label>
+        <div class="row" style="margin-top:6px">
+          <input id="inSupportWa" placeholder="201069969955" style="flex:1">
+          <button class="sm" id="btnSaveWa" type="button">حفظ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="installGate" style="display:none;position:fixed;inset:0;z-index:10000;background:linear-gradient(180deg,#0b1d14 0%,#06100c 100%);align-items:center;justify-content:center;padding:18px;text-align:center">
+  <div class="card" style="max-width:380px;width:100%;border-color:var(--neon)">
+    <div style="font-size:2.8rem;margin-bottom:6px">⚽</div>
+    <h2 style="margin:0 0 8px">ثبّت تطبيق «ساكورا» الأول</h2>
+    <p style="color:var(--mut);font-size:.9rem;line-height:1.7;margin:0 0 14px">عشان يشتغل معاك بسرعة وتوصلك إشعارات حجوزاتك فورًا، لازم تثبّت التطبيق على موبايلك (مساحته أقل من 1 ميجا).</p>
+    <button id="btnInstallNow" type="button" style="width:100%;padding:14px;font-size:1rem;margin-bottom:8px">📲 تثبيت التطبيق الآن</button>
+    <p id="installHint" style="font-size:.78rem;color:#c9ffd0;margin:6px 0 10px">لو الزر ما فتحش التثبيت: دوس التلات نقط في كروم فوق ← <b>إضافة إلى الشاشة الرئيسية</b>.</p>
+    <button id="btnSkipInstall" type="button" class="sec sm" style="width:100%">متابعة من المتصفح</button>
+  </div>
+</div>
+
+
+<div id="updateBanner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:10001;background:#62f53a;color:#041a08;padding:10px 14px;font-weight:900;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.45)">
+  🔄 يوجد تحديث جديد للتطبيق — <button id="btnDoUpdate" type="button" style="background:#041a08;color:#62f53a;padding:5px 12px;border-radius:8px;margin-right:6px;box-shadow:none">تحديث الآن</button>
+</div>
+
+<script>
+const KEY='sakora_db_v1';
+const AREAS=['الكل','الحي السادس','الحي الأول','الحي المتميز','الشيخ زايد'];
+const AMENS=['الكل','كافيه','إضاءة ليلية','باركينج','شاور'];
+const initDB=()=>({
+  pitches:[
+    {id:'abtal',name:'ملعب الأبطال 5x5',area:'الحي السادس',rating:4.9,day:150,night:250,amens:['كافيه','إضاءة ليلية','باركينج'],map:'https://maps.google.com/?q=6th+of+October+City',img:'https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=800&q=70'},
+    {id:'hareefa',name:'ملعب الحريفة 7x7',area:'الحي السادس',rating:4.7,day:200,night:320,amens:['كافيه','شاور','إضاءة ليلية'],map:'https://maps.google.com/?q=6th+of+October+City',img:'https://images.unsplash.com/photo-1575361204480-aadea25e6e68?w=800&q=70'},
+    {id:'zayed',name:'أرينا زايد 5x5',area:'الشيخ زايد',rating:4.8,day:220,night:350,amens:['كافيه','باركينج','شاور','إضاءة ليلية'],map:'https://maps.google.com/?q=Sheikh+Zayed+City',img:'https://images.unsplash.com/photo-1518091043644-c1d4457512c6?w=800&q=70'}
+  ],
+  bookings:[]
+});
+let DB=JSON.parse(localStorage.getItem(KEY)||'null')||initDB();
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(DB));if(window.sakoraPushCloud)window.sakoraPushCloud(DB);};
+let user=JSON.parse(localStorage.getItem('sakora_user')||'null');
+let rolePick='player',selArea='الكل',selAmen='الكل',selPitch=DB.pitches[0].id,pickedHour=null,ownerViewPitch=DB.pitches[0].id;
+const $=id=>document.getElementById(id);
+const toast=m=>{const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2200)};
+const HOURS=[10,11,12,13,14,15,16,17,18,19,20,21,22,23];
+const hLbl=h=>h<12?h+':00 ص':(h===12?'12:00 م':(h-12)+':00 م');
+
+function fillLoginPitches(){
+  const s=$('loginPitchSel');s.innerHTML='';
+  DB.pitches.forEach(p=>s.append(new Option(p.name+' ('+p.area+')',p.id)));
+}
+$('rPlayer').onclick=()=>{rolePick='player';$('rPlayer').className='';$('rPitch').className='sec';$('rOwner').className='sec';$('pitchPickWrap').classList.add('hide')};
+$('rPitch').onclick=()=>{rolePick='pitch_owner';$('rPitch').className='';$('rPlayer').className='sec';$('rOwner').className='sec';$('pitchPickWrap').classList.remove('hide');fillLoginPitches()};
+$('rOwner').onclick=()=>{rolePick='platform_owner';$('rOwner').className='';$('rPlayer').className='sec';$('rPitch').className='sec';$('pitchPickWrap').classList.add('hide')};
+const getOwnerPass=()=>localStorage.getItem('sakora_owner_pass')||'202699';
+const getPlayers=()=>{const loc=JSON.parse(localStorage.getItem('sakora_players')||'{}');return Object.assign({},loc,(DB&&DB.players)||{});};
+const savePlayers=p=>{localStorage.setItem('sakora_players',JSON.stringify(p));if(typeof DB!=='undefined'){DB.players=p;save();}};
+
+const saveOwnerPass=pw=>localStorage.setItem('sakora_owner_pass',pw);
+setTimeout(()=>{
+  const bo=$('btnSaveOwnerPass');
+  if(bo)bo.onclick=()=>{
+    const v=($('inNewOwnerPass').value||'').trim();
+    if(v.length<4)return toast('اكتب باسورد 4 أرقام أو حروف على الأقل');
+    saveOwnerPass(v);$('inNewOwnerPass').value='';
+    toast('✅ تم تغيير باسورد الأونر بنجاح!');
+  };
+  const br=$('btnResetPlayerPass');
+  if(br)br.onclick=()=>{
+    const ph=($('resetPhone').value||'').trim(),pw=($('resetNewPass').value||'').trim();
+    if(!ph||pw.length<4)return toast('اكتب رقم الموبايل وباسورد 4 أرقام على الأقل');
+    const players=getPlayers();
+    players[ph]={name:players[ph]?.name||'لاعب',phone:ph,pass:pw};
+    savePlayers(players);
+    toast('✅ تم تجديد باسورد الرقم '+ph+' بنجاح!');
+  };
+  const bw=$('btnSendNewPassWa');
+  if(bw)bw.onclick=()=>{
+    let ph=($('resetPhone').value||'').trim().replace(/[^0-9]/g,'');
+    const pw=($('resetNewPass').value||'').trim();
+    if(!ph||!pw)return toast('اكتب رقم الموبايل والباسورد الجديد الأول');
+    if(ph.startsWith('01'))ph='2'+ph;
+    const msg=encodeURIComponent('أهلاً بيك في تطبيق «ساكورا» ⚽\nتم تجديد الباسورد الخاص بك:\nرقم الدخول: '+$('resetPhone').value.trim()+'\nالباسورد الجديد: '+pw+'\nالرابط: '+location.href);
+    window.open('https://wa.me/'+ph+'?text='+msg,'_blank');
+  };
+},200);
+
+
+$('btnEnter').onclick=()=>{
+  const n=$('inName').value.trim(),ph=$('inPhone').value.trim(),pw=($('inPass').value||'').trim();
+  const isSignup = (rolePick==='player' && window.sakoraAuthMode==='signup');
+  const pw2 = ($('inPass2')?$('inPass2').value:'').trim();
+  if(!ph||!pw)return toast('❌ اكتب رقم الموبايل والباسورد');
+  if(isSignup){
+    if(!n)return toast('❌ اكتب اسمك الكامل لإنشاء الحساب');
+    if(pw.length<4)return toast('❌ اختار باسورد 4 أرقام أو حروف على الأقل');
+    if(pw!==pw2)return toast('❌ الباسورد وتأكيد الباسورد مش متطابقين');
+  }
+
+  if(rolePick==='platform_owner'){
+    if(pw!==getOwnerPass()){
+      return toast('🚫 باسورد الأونر غلط! ممنوع الدخول.');
+    }
+  }else if(rolePick==='pitch_owner'){
+    const pid=$('loginPitchSel').value;
+    const pp=DB.pitches.find(x=>x.id===pid);
+    const code=($('loginRoomCode').value||pw).trim();
+    const expected=(pp&&pp.roomCode)?String(pp.roomCode):'';
+    if(!expected||code!==expected){
+      return toast('🚫 كود الغرفة غلط! ارجع للأونر لاستلام الكود الصحيح.');
+    }
+  }else{
+    const players=getPlayers();
+    if(players[ph]){
+      if(window.sakoraAuthMode==='signup'){
+        return toast('⚠️ الرقم ده مسجل قبل كده! اضغط على «تسجيل دخول».');
+      }
+      if(players[ph].pass!==pw){
+        return toast('🚫 الباسورد غلط لهذا الرقم!');
+      }
+    }else{
+      if(pw.length<4)return toast('اختار باسورد 4 أرقام أو حروف على الأقل');
+      players[ph]={name:n,phone:ph,pass:pw};
+      savePlayers(players);
+    }
+  }
+  const _savedName=(rolePick==='player'&&(getPlayers()[ph]||{}).name)||'';user={name:n||_savedName||'لاعب',phone:ph,role:rolePick,pitchId:rolePick==='pitch_owner'?$('loginPitchSel').value:null};
+  localStorage.setItem('sakora_user',JSON.stringify(user));
+  $('inPass').value='';
+  
+let deferredPrompt=null;
+const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredPrompt=e;
+  if(!isStandalone())$('installGate').style.display='flex';
+});
+setTimeout(()=>{
+  if(!isStandalone()&&!sessionStorage.getItem('sakora_skip_inst')){
+    $('installGate').style.display='flex';
+  }
+  const bi=$('btnInstallNow'),bs=$('btnSkipInstall');
+  if(bi)bi.onclick=async()=>{
+    if(deferredPrompt){
+      deferredPrompt.prompt();
+      try{await deferredPrompt.userChoice}catch(_){}
+      deferredPrompt=null;
+      $('installGate').style.display='none';
+    }else{
+      toast('دوس التلات نقط فوق ← إضافة إلى الشاشة الرئيسية');
+    }
+  };
+  if(bs)bs.onclick=()=>{
+    sessionStorage.setItem('sakora_skip_inst','1');
+    $('installGate').style.display='none';
+  };
+},400);
+
+
+const APP_VERSION='36';
+async function checkAppUpdate(){
+  try{
+    const r=await fetch('./version.txt?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)return;
+    const latest=(await r.text()).trim();
+    if(latest&&latest!==APP_VERSION){
+      const ub=$('updateBanner');if(ub)ub.style.display='block';
+    }
+  }catch(_){}
+}
+setTimeout(()=>{
+  checkAppUpdate();
+  const bu=$('btnDoUpdate');
+  if(bu)bu.onclick=async()=>{
+    try{
+      if('caches' in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}
+      if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}
+    }catch(_){}
+    location.href=location.pathname+'?v='+Date.now();
+  };
+},600);
+
+start();
+};
+$('btnForgotPass').onclick=()=>{
+  const ph=$('inPhone').value.trim();
+  if(!ph)return toast('اكتب رقم موبايلك الأول');
+  const wa=getSupportWa().replace(/[^0-9]/g,'');
+  const txt=encodeURIComponent('مرحباً دعم ساكورا، نسيت الباسورد بتاعي. رقمي: '+ph+' — الاسم: '+($('inName').value||'غير مكتوب'));
+  window.open('https://wa.me/'+wa+'?text='+txt,'_blank');
+};
+$('btnSwitch').onclick=()=>{localStorage.removeItem('sakora_user');user=null;start()};
+
+function go(v){
+  document.querySelectorAll('main section').forEach(s=>s.classList.add('hide'));
+  $(v).classList.remove('hide');
+  document.querySelectorAll('nav.tabs button[data-v]').forEach(b=>b.classList.toggle('active',b.dataset.v===v));
+  if(v==='vHome')renderHome();
+  if(v==='vBook'){renderBook();if(typeof renderRatePicker==='function')renderRatePicker();}
+  if(v==='vMalaby'){if(typeof renderMalaby==='function')renderMalaby();}
+  if(v==='vOpenMatches'){if(typeof renderMy==='function')renderMy();if(typeof renderOpenMatches==='function')renderOpenMatches();}
+  if(v==='vMy'){if(typeof loadProfile==='function')loadProfile();}
+  if(v==='vRoom')renderRoom();
+  if(v==='vConsult')renderConsult();
+}
+document.querySelectorAll('nav.tabs button[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
+
+function renderHome(){
+  $('areaChips').innerHTML=AREAS.map(a=>`<div class="chip ${a===selArea?'active':''}" onclick="setArea('${a}')">${a}</div>`).join('');
+  $('amenChips').innerHTML=AMENS.map(a=>`<div class="chip ${a===selAmen?'active':''}" onclick="setAmen('${a}')">${a}</div>`).join('');
+  const list=DB.pitches.filter(p=>(selArea==='الكل'||p.area===selArea)&&(selAmen==='الكل'||p.amens.includes(selAmen)));
+  const w=$('homePitches');w.innerHTML='';
+  if(!list.length){w.innerHTML='<p style="color:var(--mut)">مفيش ملاعب بالفلتر ده حاليًا.</p>';return}
+  list.forEach(p=>{
+    const d=document.createElement('div');d.className='pitch-card '+(p.id===selPitch?'sel':'');
+    d.onclick=()=>{selPitch=p.id;pickedHour=null;go('vBook')};
+    d.innerHTML=`<img src="${p.img}" alt="">
+      <div class="pitch-body">
+        <div class="row" style="justify-content:space-between"><b>${p.name}</b><span class="badge">⭐ ${p.rating}</span></div>
+        <div style="font-size:.82rem;color:var(--mut);margin-top:2px">📍 ${p.area} • الصبح ${p.day} ج / بالليل ${p.night} ج</div>
+        <div class="tags">${p.amens.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      </div>`;
+    w.append(d);
+  });
+
+}
+window.setArea=a=>{selArea=a;renderHome()};
+window.setAmen=a=>{selAmen=a;renderHome()};
+
+function renderBook(){
+  const p=DB.pitches.find(x=>x.id===selPitch)||DB.pitches[0];
+  $('bPitchName').textContent=p.name+' ('+p.area+')';
+  $('bMapLink').href=p.map;
+  const date=$('bDate').value;
+  const g=$('seatGrid');g.innerHTML='';
+  HOURS.forEach(h=>{
+    const price=h>=17?p.night:p.day;
+    const b=DB.bookings.find(x=>x.pitchId===p.id&&x.date===date&&x.hour===h);
+    const d=document.createElement('div');
+    if(b){
+      d.className='seat '+(b.status==='ok'?'busy':'pend');
+      d.innerHTML=`${hLbl(h)}<small>${b.status==='ok'?'محجوز':'منتظر'}</small>`;
+    }else{
+      d.className='seat free '+(pickedHour===h?'picked':'');
+      d.innerHTML=`${hLbl(h)}<small>${price} ج</small>`;
+      d.onclick=()=>{pickedHour=h;renderBook()};
+    }
+    g.append(d);
+  });
+}
+$('bDate').onchange=()=>{pickedHour=null;renderBook()};
+$('btnConfirmBook').onclick=()=>{
+  if(pickedHour===null)return toast('اختار ميعاد فاضي بالأخضر الأول');
+  const p=DB.pitches.find(x=>x.id===selPitch)||DB.pitches[0];
+  const price=pickedHour>=17?p.night:p.day;
+  DB.bookings.unshift({
+    id:'b'+Date.now(),pitchId:p.id,pitchName:p.name,
+    date:$('bDate').value,hour:pickedHour,price,
+    pay:$('bPay').value,ref:$('bRef').value.trim(),
+    player:user.name,phone:user.phone,status:'new'
+  });
+  save();pickedHour=null;$('bRef').value='';renderBook();toast('تم إرسال الحجز لغرفة «'+p.name+'» ⏳');
+};
+
+function renderMy(){
+  const list=DB.bookings.filter(b=>b.phone===user.phone);
+  const w=$('myBooks');w.innerHTML='';
+  if(!list.length){w.innerHTML='<p style="color:var(--mut)">لسه ما حجزتش أي ملعب.</p>';return}
+  list.forEach(b=>{
+    w.innerHTML+=`<div class="item-row">
+      <div><b>${b.pitchName}</b><div style="font-size:.82rem;color:var(--mut)">${b.date} • ${hLbl(b.hour)} • ${b.price} ج (${b.pay})</div></div>
+      <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end">
+        <span class="badge" style="color:${b.status==='ok'?'#86efac':'#fde68a'}">${b.status==='ok'?'مؤكد ✓':'⏳ منتظر'}</span>
+        ${b.status==='ok'?`<button type="button" class="sm" onclick="openLineup('${b.id}')">⚽ التشكيلة ومشاركة</button>`:''}
+      </div>
+    </div>`;
+  });
+}
+
+function renderRoom(){
+  const isOwner=user.role==='platform_owner';
+  const isPitch=user.role==='pitch_owner';
+  const w=$('roomBookings'),st=$('roomStats');
+  if(!isOwner&&!isPitch){
+    $('roomTitle').textContent='🔒 غرفة خاصة بأصحاب الملاعب والأونر';
+    $('ownerRoomSel').classList.add('hide');st.innerHTML='';
+    w.innerHTML='<p style="color:var(--mut)">الغرفة دي مقفولة للاعيبة — بتفتح لصاحب كل ملعب (ملعبه بس) وللأونر (كل الملاعب).</p>';
+    return;
+  }
+  const activeId=isOwner?ownerViewPitch:user.pitchId;
+  const p=DB.pitches.find(x=>x.id===activeId)||DB.pitches[0];
+  $('roomTitle').textContent=(isOwner?'👑 ':'🔒 ')+'غرفة '+p.name;
+  const sel=$('ownerRoomSel');
+  if(isOwner){
+    sel.classList.remove('hide');sel.innerHTML='';
+    DB.pitches.forEach(x=>sel.append(new Option(x.name,x.id)));
+    sel.value=p.id;sel.onchange=()=>{ownerViewPitch=sel.value;renderRoom()};
+  }else sel.classList.add('hide');
+
+  const list=DB.bookings.filter(b=>b.pitchId===p.id);
+  const okCount=list.filter(b=>b.status==='ok').length;
+  const sum=list.filter(b=>b.status==='ok').reduce((a,b)=>a+b.price,0);
+  st.innerHTML=`<div class="item-row" style="margin:0"><div>حجوزات مؤكدة</div><b>${okCount}</b></div>
+    <div class="item-row" style="margin:0"><div>إجمالي الدخل</div><b>${sum} ج</b></div>`;
+  w.innerHTML='';
+  if(!list.length){w.innerHTML='<p style="color:var(--mut)">لسه مفيش حجوزات في الغرفة دي.</p>';return}
+  list.forEach(b=>{
+    const d=document.createElement('div');d.className='item-row';
+    d.innerHTML=`<div><b>${b.player}</b> (${b.phone})<div style="font-size:.8rem;color:var(--mut)">${b.date} • ${hLbl(b.hour)} • ${b.price} ج • ${b.pay} ${b.ref?'['+b.ref+']':''}</div></div>
+      <div class="row">${b.status!=='ok'?`<button class="sm" onclick="actBook('${b.id}','ok')">✓ تأكيد</button>`:`<span class="badge">🔒 مؤكد ونهائي</span>`}${((b.status!=='ok')||isOwner)?`<button class="sm red" onclick="actBook('${b.id}','del')">إلغاء</button>`:''}</div>`;
+    w.append(d);
+  });
+  const aw=$('roomAudit');
+  if(aw){
+    const pid=(typeof activeId!=='undefined'&&activeId)||(user&&user.pitchId)||(DB.pitches[0]&&DB.pitches[0].id);
+    const al=(DB.audit||[]).filter(x=>!pid||x.pitchId===pid);
+    aw.innerHTML=al.length?al.map(x=>`<div class="item-row"><div><b>${x.action}</b> — ${x.player} (${x.slot})<div style="font-size:.76rem;color:var(--mut)">بواسطة: <b>${x.byName}</b> (${x.byRole}) • ${x.when}</div></div></div>`).join(''):'<p style="color:var(--mut);font-size:.82rem">لسه مفيش معاملات متسجلة في الغرفة دي.</p>';
+  }
+}
+window.actBook=(id,act)=>{
+  if(!DB.audit)DB.audit=[];
+  const b=DB.bookings.find(x=>x.id===id);
+  const whoRole=user.role==='platform_owner'?'👑 الأونر':'🏟️ صاحب الملعب';
+  const when=new Date().toLocaleString('ar-EG');
+  if(b){
+    DB.audit.unshift({
+      pitchId:b.pitchId,
+      action:act==='ok'?'تأكيد حجز':'إلغاء حجز',
+      player:b.player,
+      slot:b.date+' • '+hLbl(b.hour),
+      byName:user.name,
+      byRole:whoRole,
+      when
+    });
+  }
+  if(act==='ok'){
+    if(b){
+      b.status='ok';
+      if(!DB.ownerLedger)DB.ownerLedger=[];
+      if(!DB.ownerLedger.some(l=>l.bookingId===b.id)){
+        DB.ownerLedger.unshift({
+          bookingId:b.id,
+          pitchId:b.pitchId,
+          pitchName:b.pitchName,
+          player:b.player,
+          phone:b.phone,
+          date:b.date,
+          slot:hLbl(b.hour),
+          price:b.price,
+          pay:b.pay,
+          confirmedBy:user.name,
+          confirmedAt:when
+        });
+      }
+    }
+    toast('تم تأكيد الحجز وتثبيته نهائيًا في حسابات الأونر ✓');
+  }else{
+    if(b && b.status==='ok' && user.role!=='platform_owner'){
+      return toast('🚫 ممنوع إلغاء أو حذف حجز مؤكد — التعديل للأونر فقط!');
+    }
+    DB.bookings=DB.bookings.filter(x=>x.id!==id);
+    toast('تم الإلغاء وتسجيل اسمك في السجل');
+  }
+  save();renderRoom();
+};
+
+$('btnAddPitch').onclick=()=>{
+  if(user.role!=='platform_owner')return toast('للأونر فقط');
+  const n=$('npName').value.trim();if(!n)return toast('اكتب اسم الملعب');
+  DB.pitches.push({
+    id:'p'+Date.now(),name:n,area:$('npArea').value,rating:5.0,
+    day:+$('npDay').value||150,night:+$('npNight').value||250,
+    amens:['كافيه','إضاءة ليلية'],
+    map:$('npMap').value.trim()||'https://maps.google.com',
+    ownerName:$('npOwnerName').value.trim()||'مالك الملعب',
+    ownerPhone:$('npOwnerPhone').value.trim()||'',
+    roomCode:$('npRoomCode').value.trim()||'1234',
+    img:'https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=800&q=70'
+  });
+  save();$('npName').value='';$('npOwnerName').value='';$('npOwnerPhone').value='';$('npRoomCode').value='';
+  toast('تم إنشاء غرفة الملعب وحفظ بيانات المالك والكود ✓');renderHome();
+};
+
+
+let micState={owner:true};
+function renderConsult(){
+  const os=$('ownerSeat');
+  const isOwner=user.role==='platform_owner';
+  os.innerHTML=`<div class="mic-seat owner ${micState.owner?'speaking':''}">
+    <div class="mic-av">👑</div>
+    <b style="font-size:.86rem">الأونر (المنصة)</b>
+    ${isOwner?`<button class="mic-btn ${micState.owner?'on':'off'}" onclick="toggleMic('owner')">${micState.owner?'🎙 بيتكلم':'🔇 مكتوم'}</button>`:`<span class="badge">${micState.owner?'🎙 متكلم':'🔇 صامت'}</span>`}
+  </div>`;
+  const ps=$('pitchSeats');ps.innerHTML='';
+  DB.pitches.forEach(p=>{
+    const oKey='o_'+p.id,sKey='s_'+p.id;
+    const canPitch=isOwner||(user.role==='pitch_owner'&&user.pitchId===p.id);
+    const pair=document.createElement('div');pair.className='mic-pair';
+    pair.innerHTML=`
+      <div class="mic-seat ${micState[oKey]?'speaking':''}">
+        <div class="mic-av">🏟️</div>
+        <b style="font-size:.78rem">${p.name}</b>
+        <span style="font-size:.66rem;color:var(--mut)">صاحب الملعب</span>
+        ${canPitch?`<button class="mic-btn ${micState[oKey]?'on':'off'}" onclick="toggleMic('${oKey}')">${micState[oKey]?'🎙 مفتوح':'🔇 مكتوم'}</button>`:`<span class="tag">${micState[oKey]?'🎙 مفتوح':'🔇 مقفول'}</span>`}
+      </div>
+      <div class="mic-seat ${micState[sKey]?'speaking':''}">
+        <div class="mic-av">👷</div>
+        <b style="font-size:.78rem">موظف ${p.name.replace('ملعب ','')}</b>
+        <span style="font-size:.66rem;color:var(--mut)">مساعد الغرفة</span>
+        ${canPitch?`<button class="mic-btn ${micState[sKey]?'on':'off'}" onclick="toggleMic('${sKey}')">${micState[sKey]?'🎙 مفتوح':'🔇 مكتوم'}</button>`:`<span class="tag">${micState[sKey]?'🎙 مفتوح':'🔇 مقفول'}</span>`}
+      </div>`;
+    ps.append(pair);
+  });
+  const cw=$('consultChat');cw.innerHTML='';
+  (DB.consultChat||[]).forEach(m=>{
+    const d=document.createElement('div');d.className='consult-msg';
+    d.innerHTML=`<b>${m.who}:</b> ${m.txt}`;cw.append(d);
+  });
+  cw.scrollTop=cw.scrollHeight;
+}
+window.toggleMic=k=>{micState[k]=!micState[k];renderConsult()};
+$('btnConsultSend').onclick=()=>{
+  const t=$('consultIn').value.trim();if(!t)return;
+  if(!DB.consultChat)DB.consultChat=[];
+  const tag=user.role==='platform_owner'?'👑 الأونر':(user.role==='pitch_owner'?'🏟️ صاحب ملعب':'🏃 لاعب');
+  DB.consultChat.push({who:user.name+' ('+tag+')',txt:t});
+  save();$('consultIn').value='';renderConsult();
+};
+
+
+const DEFAULT_WA='201069969955';
+const getSupportWa=()=>localStorage.getItem('sakora_support_wa')||DEFAULT_WA;
+function updateWaLink(){
+  const wa=getSupportWa().replace(/[^0-9]/g,'');
+  const txt=encodeURIComponent('أهلاً دعم تطبيق ساكورا، محتاج مساعدة في التطبيق.');
+  $('waSupportLink').href='https://wa.me/'+wa+'?text='+txt;
+}
+async function shareAppUrl(){
+  const url=location.href;
+  const msg='احجز ملعبك في ثواني على تطبيق «ساكورا» ⚽\n'+url;
+  if(navigator.share){
+    try{await navigator.share({title:'ساكورا',text:msg,url});return}catch(_){}
+  }
+  try{await navigator.clipboard.writeText(msg);toast('تم نسخ رابط التطبيق — ابعته لزملائك ✓')}
+  catch(_){prompt('انسخ الرابط وابعته لزملائك:',url)}
+}
+$('btnShareApp').onclick=shareAppUrl;
+$('btnCopyAppLink').onclick=shareAppUrl;
+$('btnOpenSettings').onclick=()=>{
+  updateWaLink();
+  const isOwner=user&&user.role==='platform_owner';
+  $('ownerWaEdit').classList.toggle('hide',!isOwner);
+  if(isOwner)$('inSupportWa').value=getSupportWa();
+  $('settingsModal').style.display='flex';
+};
+$('btnCloseSettings').onclick=()=>$('settingsModal').style.display='none';
+$('btnSaveWa').onclick=()=>{
+  const v=$('inSupportWa').value.trim().replace(/[^0-9]/g,'');
+  if(!v)return toast('اكتب الرقم الأول');
+  localStorage.setItem('sakora_support_wa',v);
+  updateWaLink();
+  toast('تم حفظ رقم واتساب الصيانة ✓');
+};
+$('btnSelfRepair').onclick=async()=>{
+  const logEl=$('repairLog');
+  const addLog=(msg)=>{
+    if(logEl){
+      logEl.style.display='block';
+      logEl.innerHTML+=msg+'<br>';
+    }
+  };
+  if(logEl){logEl.innerHTML='';logEl.style.display='block';}
+  addLog('⏳ جاري بدء الفحص والإصلاح التلقائي...');
+  try{
+    // 1. Check and repair corrupted local database
+    try{
+      const raw=localStorage.getItem(KEY);
+      if(raw){
+        const parsed=JSON.parse(raw);
+        if(!parsed||!Array.isArray(parsed.pitches)){
+          localStorage.setItem(KEY,JSON.stringify(initDB()));
+          addLog('✅ تم إصلاح البيانات التالفة وإعادة بنائها.');
+        }else{
+          addLog('✅ قاعدة البيانات المحلية سليمة.');
+        }
+      }else{
+        localStorage.setItem(KEY,JSON.stringify(initDB()));
+        addLog('✅ تم إنشاء البيانات الأساسية.');
+      }
+    }catch(_){
+      localStorage.setItem(KEY,JSON.stringify(initDB()));
+      addLog('✅ تم إصلاح ملف البيانات التالف تلقائيًا.');
+    }
+    // 2. Clear old caches
+    if('caches' in window){
+      const ks=await caches.keys();
+      await Promise.all(ks.map(k=>caches.delete(k)));
+      addLog('✅ تم مسح الكاش القديم ('+ks.length+').');
+    }
+    // 3. Reset service workers
+    if('serviceWorker' in navigator){
+      const rs=await navigator.serviceWorker.getRegistrations();
+      await Promise.all(rs.map(r=>r.unregister()));
+      addLog('✅ تم تحديث نظام التشغيل الداخلي.');
+    }
+    addLog('🚀 تم الإصلاح بالكامل — جاري إعادة التشغيل...');
+    toast('تم إصلاح التطبيق بالكامل ✓');
+    setTimeout(()=>location.reload(),1400);
+  }catch(_){
+    addLog('⚠️ جاري إعادة تشغيل التطبيق بالقوة...');
+    setTimeout(()=>location.reload(),900);
+  }
+};
+
+function start(){
+  $('authView').classList.toggle('hide',!!user);
+  $('appView').classList.toggle('hide',!user);
+  $('navBar').classList.toggle('hide',!user);
+  if(!user)return;
+  $('roleBadge').textContent=user.role==='platform_owner'?'أونر':(user.role==='pitch_owner'?'صاحب ملعب':'لاعب');
+  if($('navAdmin'))$('navAdmin').classList.toggle('hide',user.role!=='platform_owner');
+  const isPO = user.role==='platform_owner';
+  const isStaff = (isPO || user.role==='pitch_owner' || user.role==='pitch_staff');
+  if($('btnOpenSettings')){ $('btnOpenSettings').classList.toggle('hide', !isPO); $('btnOpenSettings').style.display = isPO ? '' : 'none'; }
+  if($('btnTopAdmin')){ $('btnTopAdmin').classList.toggle('hide', !isPO); $('btnTopAdmin').style.display = isPO ? '' : 'none'; }
+  if($('btnTopRoom')){ $('btnTopRoom').classList.toggle('hide', !isStaff); $('btnTopRoom').style.display = isStaff ? '' : 'none'; }
+  const navRoomBtn=document.querySelector('nav.tabs button[data-v="vRoom"]');
+  if(navRoomBtn)navRoomBtn.classList.toggle('hide',user.role==='player');
+  if(!$('bDate').value)$('bDate').value=new Date().toISOString().slice(0,10);
+  go('vHome');
+}
+start();
+</script>
+
+
+<script>
+// Register Service Worker for real Android/Chrome Install
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+// Live Cloud Sync helper with sakora-848f3 Firestore (falls back safely to localStorage)
+(function() {
+  const SYNC_DOC = 'main';
+  window.sakoraPushCloud = function(dbObj) {
+    try {
+      if (window.sakoraCloudDb && dbObj) {
+        window.sakoraCloudDb.collection('app_state').doc(SYNC_DOC).set(
+          Object.assign({}, dbObj, { updatedAt: Date.now() }),
+          { merge: true }
+        ).catch(() => {});
+      }
+    } catch (_) {}
+  };
+  try {
+    if (window.sakoraCloudDb) {
+      window.sakoraCloudDb.collection('app_state').doc(SYNC_DOC).onSnapshot((snap) => {
+        if (snap && snap.exists && typeof KEY !== 'undefined') {
+          const remote = snap.data();
+          if (remote && Array.isArray(remote.pitches)) {
+            try {
+              localStorage.setItem(KEY, JSON.stringify(remote));
+              if (typeof DB !== 'undefined') {
+                DB = remote;
+                if (typeof renderHome === 'function') renderHome();
+  if (typeof renderOwnerPitchEditor === 'function') renderOwnerPitchEditor();
+                if (typeof renderRoom === 'function') renderRoom();
+                if (typeof renderMalaby === 'function') renderMalaby();
+              }
+            } catch (_) {}
+          }
+        }
+      }, () => {});
+    }
+  } catch (_) {}
+})();
+</script>
+
+<script>
+window.renderOwnerPitchEditor = function() {
+  const wrap = document.getElementById('ownerPitchEditorList');
+  if (!wrap || typeof DB === 'undefined' || !Array.isArray(DB.pitches)) return;
+  if (!user || user.role !== 'platform_owner') { wrap.innerHTML = ''; return; }
+  wrap.innerHTML = DB.pitches.map((p, idx) => `
+    <div style="border:1px solid var(--line);border-radius:12px;padding:10px;background:#0a1c13;display:grid;gap:6px">
+      <strong style="color:#c9ffd0;font-size:.88rem">🏟️ ${p.name || 'ملعب'}</strong>
+      <input id="epName_${idx}" value="${(p.name||'').replace(/"/g,'&quot;')}" placeholder="اسم الملعب">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <input id="epArea_${idx}" value="${(p.area||'').replace(/"/g,'&quot;')}" placeholder="المنطقة">
+        <input id="epCode_${idx}" value="${(p.roomCode||'').replace(/"/g,'&quot;')}" placeholder="كود الغرفة السري">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <input id="epDay_${idx}" type="number" value="${p.day||150}" placeholder="سعر الصبح">
+        <input id="epNight_${idx}" type="number" value="${p.night||250}" placeholder="سعر الليل">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <input id="epOwnerName_${idx}" value="${(p.ownerName||'').replace(/"/g,'&quot;')}" placeholder="اسم مالك الملعب">
+        <input id="epOwnerPhone_${idx}" value="${(p.ownerPhone||'').replace(/"/g,'&quot;')}" placeholder="رقم مالك الملعب">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <input id="epStartH_${idx}" type="number" min="0" max="23" value="${p.startHour!=null?p.startHour:10}" placeholder="بداية العمل (مثلاً 10)">
+        <input id="epEndH_${idx}" type="number" min="1" max="24" value="${p.endHour!=null?p.endHour:23}" placeholder="نهاية العمل (مثلاً 23)">
+      </div>
+      <input id="epImg_${idx}" value="${(p.img||'').replace(/"/g,'&quot;')}" placeholder="رابط صورة الملعب">
+      <input id="epMap_${idx}" value="${(p.map||'').replace(/"/g,'&quot;')}" placeholder="رابط خريطة جوجل">
+      <button type="button" onclick="saveOwnerPitch(${idx})" style="width:100%">💾 حفظ تعديلات الملعب</button>
+    </div>
+  `).join('');
+};
+
+window.saveOwnerPitch = function(idx) {
+  if (!user || user.role !== 'platform_owner') return;
+  const p = DB.pitches[idx];
+  if (!p) return;
+  const g = (id) => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+  p.name = g('epName_' + idx) || p.name;
+  p.area = g('epArea_' + idx) || p.area;
+  p.roomCode = g('epCode_' + idx) || p.roomCode;
+  p.day = parseInt(g('epDay_' + idx), 10) || p.day;
+  p.night = parseInt(g('epNight_' + idx), 10) || p.night;
+  p.ownerName = g('epOwnerName_' + idx);
+  p.ownerPhone = g('epOwnerPhone_' + idx);
+  p.startHour = Math.max(0, Math.min(23, parseInt(g('epStartH_' + idx), 10) || 10));
+  p.endHour = Math.max(1, Math.min(24, parseInt(g('epEndH_' + idx), 10) || 23));
+  if (g('epImg_' + idx)) p.img = g('epImg_' + idx);
+  if (g('epMap_' + idx)) p.map = g('epMap_' + idx);
+  if (typeof save === 'function') save();
+  if (typeof renderHome === 'function') renderHome();
+  if (typeof renderRoom === 'function') renderRoom();
+  if (typeof renderConsult === 'function') renderConsult();
+  if (typeof toast === 'function') toast('تم حفظ تعديلات الملعب ومزامنتها ✓');
+};
+
+// Auto-render editor whenever Owner opens vAdmin
+document.addEventListener('click', (e) => {
+  const b = e.target && e.target.closest && e.target.closest('button[data-v="vAdmin"]');
+  if (b) setTimeout(() => { if (window.renderOwnerPitchEditor) window.renderOwnerPitchEditor(); }, 60);
+});
+window.addEventListener('load', () => { setTimeout(() => { if (window.renderOwnerPitchEditor) window.renderOwnerPitchEditor(); }, 400); });
+document.addEventListener('nop', () => {
+});
+</script>
+
+<script>
+window.renderOpenMatches = function() {
+  const wrap = document.getElementById('openMatchesList');
+  if (!wrap || typeof DB === 'undefined') return;
+  const list = DB.openMatches || [];
+  if (!list.length) {
+    wrap.innerHTML = '<p style="color:var(--mut);font-size:.8rem;margin:0">لسه مفيش ماتشات مفتوحة دلوقتي — كن أول واحد ينشر ماتشه!</p>';
+    return;
+  }
+  wrap.innerHTML = list.map((m, i) => `
+    <div style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#0a1c13;display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <div>
+        <strong style="font-size:.86rem">${m.pitch}</strong>
+        <div style="font-size:.76rem;color:var(--mut)">${m.when} • مطلوب: <b style="color:#62f53a">${m.need}</b> لاعب • بواسطة: ${m.by || 'لاعب'}</div>
+      </div>
+      <button class="sm" type="button" onclick="joinOpenMatch(${i})" ${m.need<=0?'disabled':''}>${m.need>0?'انضم ✓':'اكتمل'}</button>
+    </div>
+  `).join('');
+};
+
+window.addOpenMatch = function() {
+  const pitch = (document.getElementById('omPitch')||{}).value?.trim();
+  const when = (document.getElementById('omWhen')||{}).value?.trim() || 'النهارده';
+  const need = Math.max(1, parseInt((document.getElementById('omNeed')||{}).value, 10) || 1);
+  if (!pitch) return toast && toast('اكتب اسم الملعب الأول');
+  if (!DB.openMatches) DB.openMatches = [];
+  DB.openMatches.unshift({ pitch, when, need, by: (user && user.name) || 'لاعب', phone: (user && user.phone) || '' });
+  document.getElementById('omPitch').value = '';
+  document.getElementById('omWhen').value = '';
+  if (typeof save === 'function') save();
+  renderOpenMatches();
+  if (typeof toast === 'function') toast('تم نشر الماتش المفتوح لكل اللاعبين ✓');
+};
+
+window.joinOpenMatch = function(i) {
+  if (!DB.openMatches || !DB.openMatches[i]) return;
+  if (DB.openMatches[i].need <= 0) return;
+  DB.openMatches[i].need -= 1;
+  if (typeof save === 'function') save();
+  renderOpenMatches();
+  if (typeof toast === 'function') toast('تم تسجيل انضمامك للماتش ✓');
+};
+
+window.addPitchSuggestion = function() {
+  const name = (document.getElementById('sgName')||{}).value?.trim();
+  const area = (document.getElementById('sgArea')||{}).value?.trim();
+  const phone = (document.getElementById('sgPhone')||{}).value?.trim();
+  if (!name) return toast && toast('اكتب اسم الملعب الأول');
+  if (!DB.pitchSuggestions) DB.pitchSuggestions = [];
+  DB.pitchSuggestions.unshift({ name, area, phone, by: (user && user.name) || 'زائر', when: new Date().toLocaleString('ar-EG') });
+  document.getElementById('sgName').value = '';
+  document.getElementById('sgArea').value = '';
+  document.getElementById('sgPhone').value = '';
+  if (typeof save === 'function') save();
+  renderOwnerSuggestions();
+  if (typeof toast === 'function') toast('تم إرسال اقتراح الملعب للأونر ✓');
+};
+
+window.renderOwnerSuggestions = function() {
+  const wrap = document.getElementById('ownerSuggestionsList');
+  if (!wrap || typeof DB === 'undefined') return;
+  const list = DB.pitchSuggestions || [];
+  if (!list.length) {
+    wrap.innerHTML = '<p style="color:var(--mut);font-size:.78rem;margin:0">مفيش اقتراحات ملاعب جديدة حاليًا.</p>';
+    return;
+  }
+  wrap.innerHTML = list.map((s) => `
+    <div style="border:1px solid var(--line);border-radius:10px;padding:8px;font-size:.8rem">
+      <b>${s.name}</b> — ${s.area || 'بدون منطقة'}<br>
+      <span style="color:var(--mut)">تواصل: ${s.phone || '-'} • مرسل من: ${s.by} • ${s.when}</span>
+    </div>
+  `).join('');
+};
+
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    renderOpenMatches();
+    renderOwnerSuggestions();
+  }, 500);
+});
+</script>
+
+<script>
+window.isMalabyAdmin = function() {
+  return !!(user && (user.role === 'platform_owner' || user.role === 'pitch_owner' || user.role === 'pitch_staff'));
+};
+
+window.renderMalaby = function() {
+  const wrap = document.getElementById('malabyMessages');
+  if (!wrap || typeof DB === 'undefined') return;
+  if (!DB.malabyChat) DB.malabyChat = [];
+  const locked = !!DB.malabyLocked;
+  const admin = isMalabyAdmin();
+
+  const lockBtn = document.getElementById('btnToggleMalabyLock');
+  if (lockBtn) {
+    lockBtn.classList.toggle('hide', !admin);
+    lockBtn.textContent = locked ? '🔓 فتح الدردشة للجميع' : '🔒 قفل الدردشة';
+    lockBtn.className = locked ? 'sm' : 'sm warn';
+  }
+  const banner = document.getElementById('malabyLockBanner');
+  if (banner) banner.classList.toggle('hide', !(locked && !admin));
+
+  const inp = document.getElementById('malabyInput');
+  const sendBtn = document.getElementById('btnSendMalaby');
+  if (inp) inp.disabled = (locked && !admin);
+  if (sendBtn) sendBtn.disabled = (locked && !admin);
+
+  const st = document.getElementById('malabyStatus');
+  if (st) {
+    st.textContent = locked ? '🔒 الدردشة مغلقة — الأونر وأصحاب الملاعب فقط يكتبوا' : '🟢 الدردشة مفتوحة لكل اللاعبين';
+  }
+
+  if (!DB.malabyChat.length) {
+    wrap.innerHTML = '<div style="color:var(--mut);font-size:.8rem;text-align:center;padding:10px">أهلاً بيك في جروب «ملعبي»! اكتب لو ناقصك لاعب أو عايز تنضم لماتش.</div>';
+    return;
+  }
+  wrap.innerHTML = DB.malabyChat.map((m) => `
+    <div style="background:#0e2418;border:1px solid var(--line);border-radius:10px;padding:7px 10px">
+      <div style="font-size:.74rem;color:#62f53a;font-weight:700">${m.roleLabel || 'لاعب'} • ${m.name || 'عضو'} <span style="color:var(--mut);font-weight:400">(${m.time || ''})</span></div>
+      <div style="font-size:.88rem;color:#fff;margin-top:2px;line-height:1.5">${m.text}</div>
+    </div>
+  `).join('');
+  wrap.scrollTop = wrap.scrollHeight;
+};
+
+window.toggleMalabyLock = function() {
+  if (!isMalabyAdmin()) return toast && toast('مفتاح الدردشة للأونر وأصحاب الملاعب فقط');
+  DB.malabyLocked = !DB.malabyLocked;
+  if (typeof save === 'function') save();
+  renderMalaby();
+  if (typeof toast === 'function') toast(DB.malabyLocked ? '🔒 تم قفل دردشة «ملعبي»' : '🔓 تم فتح دردشة «ملعبي» للجميع');
+};
+
+window.sendMalabyMsg = function() {
+  const inp = document.getElementById('malabyInput');
+  const txt = (inp && inp.value || '').trim();
+  if (!txt) return;
+  const admin = isMalabyAdmin();
+  if (DB.malabyLocked && !admin) return toast && toast('الدردشة مغلقة حاليًا من قِبل الإدارة');
+  if (!DB.malabyChat) DB.malabyChat = [];
+  const roleLabel = user && user.role === 'platform_owner' ? '👑 الأونر' : (user && user.role === 'pitch_owner' ? '🏟️ صاحب ملعب' : '⚽ لاعب');
+  DB.malabyChat.push({
+    name: (user && user.name) || 'لاعب',
+    roleLabel,
+    text: txt.replace(/</g, '&lt;').replace(/>/g, '&gt;'),
+    time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+  });
+  if (DB.malabyChat.length > 200) DB.malabyChat = DB.malabyChat.slice(-200);
+  inp.value = '';
+  if (typeof save === 'function') save();
+  renderMalaby();
+};
+
+window.addEventListener('load', () => {
+  setTimeout(() => { renderMalaby(); }, 500);
+});
+</script>
+
+<script>
+window.renderRatePicker = function() {
+  const sel = document.getElementById('ratePitchSel');
+  const sum = document.getElementById('rateSummary');
+  if (!sel || typeof DB === 'undefined' || !Array.isArray(DB.pitches)) return;
+  const cur = sel.value;
+  sel.innerHTML = DB.pitches.map(p => `<option value="${p.id}">${p.name} (${p.rating || 5} ⭐)</option>`).join('');
+  if (cur && DB.pitches.some(p => p.id === cur)) sel.value = cur;
+  const p = DB.pitches.find(x => x.id === sel.value) || DB.pitches[0];
+  if (sum && p) {
+    const cnt = (p.ratings && p.ratings.length) ? p.ratings.length : 0;
+    sum.textContent = cnt ? `التقييم الحالي: ${p.rating} ⭐ من ${cnt} تقييم حقيقي` : `لسه مفيش تقييمات جديدة — كن أول لاعب يقيّم «${p.name}»!`;
+  }
+};
+
+window.submitPitchRating = function(stars) {
+  const sel = document.getElementById('ratePitchSel');
+  if (!sel || typeof DB === 'undefined') return;
+  const p = DB.pitches.find(x => x.id === sel.value);
+  if (!p) return;
+  if (!Array.isArray(p.ratings)) p.ratings = [];
+  const voter = (user && user.phone) || (user && user.name) || 'guest';
+  const existing = p.ratings.find(r => r.voter === voter);
+  if (existing) existing.stars = stars;
+  else p.ratings.push({ voter, stars });
+  const avg = p.ratings.reduce((a, b) => a + b.stars, 0) / p.ratings.length;
+  p.rating = Math.round(avg * 10) / 10;
+  if (typeof save === 'function') save();
+  if (typeof renderHome === 'function') renderHome();
+  renderRatePicker();
+  if (typeof toast === 'function') toast(`تم تسجيل تقييمك (${stars} ⭐) لملعب ${p.name} ✓`);
+};
+
+document.addEventListener('change', (e) => {
+  if (e.target && e.target.id === 'ratePitchSel') renderRatePicker();
+});
+window.addEventListener('load', () => {
+  setTimeout(() => { renderRatePicker(); }, 550);
+});
+</script>
+
+<script>
+window.sakoraAuthMode = 'signup';
+window.setAuthMode = function(mode) {
+  window.sakoraAuthMode = mode;
+  const ml = document.getElementById('mLogin');
+  const ms = document.getElementById('mSignup');
+  const inName = document.getElementById('inName');
+  const inPass2 = document.getElementById('inPass2');
+  const btn = document.getElementById('btnEnter');
+  const isSignup = (mode === 'signup');
+  if (ml) ml.className = isSignup ? 'sec' : '';
+  if (ms) ms.className = isSignup ? '' : 'sec';
+  if (inName) inName.classList.toggle('hide', !isSignup);
+  if (inPass2) inPass2.classList.toggle('hide', !isSignup);
+  if (btn) btn.textContent = isSignup ? '✨ إنشاء حساب ودخول الآن' : '🔑 دخول آمن الآن';
+};
+</script>
+
+<div id="lineupModal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.90);align-items:center;justify-content:center;padding:10px;overflow-y:auto">
+  <div class="card" style="width:100%;max-width:440px;margin:0;border-color:#62f53a;padding:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h3 style="margin:0">⚽ تشكيلة الفريق</h3>
+      <button type="button" class="sm sec" onclick="document.getElementById('lineupModal').style.display='none'">✕</button>
+    </div>
+    <div id="lineupMeta" style="font-size:.8rem;color:#c9ffd0;margin-bottom:6px"></div>
+
+    <!-- بوابة كود الدخول السري للحجز -->
+    <div id="lineupCodeGate" style="display:none;background:#07170e;border:1px solid #62f53a;border-radius:14px;padding:16px;text-align:center;margin:10px 0">
+      <div style="font-size:2rem;margin-bottom:6px">🔒</div>
+      <div style="font-weight:900;font-size:.98rem;margin-bottom:6px">الحجز ده خاص بكود سري</div>
+      <div style="font-size:.8rem;color:var(--mut);margin-bottom:10px">اكتب الكود اللي مع صاحب الحجز أو صاحب الملعب عشان تفتح التشكيلة</div>
+      <input id="lineupCodeInput" placeholder="اكتب كود التشكيلة (6 حروف أو أرقام)" style="text-align:center;font-weight:900;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px">
+      <button type="button" onclick="submitLineupCode()" style="width:100%;padding:12px;font-weight:900">🔓 فتح التشكيلة</button>
+    </div>
+
+    <!-- محتوى التشكيلة بعد فتح الكود -->
+    <div id="lineupBody">
+      <div id="lineupCodeBadge" style="display:none;background:rgba(98,245,58,.12);border:1px dashed #62f53a;border-radius:10px;padding:7px 10px;font-size:.82rem;text-align:center;margin-bottom:8px;color:#d6ffe0"></div>
+
+      <!-- رسمة الملعب بشكل التشكيلة الاحترافية (الصورة فوق الاسم) -->
+      <div style="position:relative;width:100%;height:385px;border-radius:16px;background:repeating-linear-gradient(0deg,#16702e 0,#16702e 32px,#115b25 32px,#115b25 64px);border:2px solid rgba(255,255,255,.8);overflow:hidden;margin-bottom:10px;box-shadow:inset 0 0 36px rgba(0,0,0,.35)">
+        <div style="position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(255,255,255,.6)"></div>
+        <div style="position:absolute;left:50%;top:50%;width:72px;height:72px;border:2px solid rgba(255,255,255,.6);border-radius:50%;transform:translate(-50%,-50%)"></div>
+        <div style="position:absolute;left:22%;right:22%;top:0;height:52px;border:2px solid rgba(255,255,255,.55);border-top:none"></div>
+        <div style="position:absolute;left:22%;right:22%;bottom:0;height:52px;border:2px solid rgba(255,255,255,.55);border-bottom:none"></div>
+        <div id="lineupDots"></div>
+      </div>
+
+      <div style="font-size:.76rem;color:var(--mut);text-align:center;margin-bottom:8px">كل لاعب ليه مركز واحد فقط — دوس على مركز فاضي لتسجيل اسمك وصورتك (أو دوس على مركزك لإلغائه).</div>
+      <button type="button" id="btnShareLineup" style="width:100%;margin-bottom:8px;padding:12px;font-weight:900">📲 مشاركة رابط التشكيلة + الكود لصحابك</button>
+      <div id="lineupList" style="display:grid;gap:5px;max-height:145px;overflow-y:auto"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const LINEUP_POS = [
+  { id: 'st',  label: 'هجوم',       icon: '🎯', top: '13%', left: '50%' },
+  { id: 'rw',  label: 'جناح يمين',  icon: '⚡', top: '29%', left: '22%' },
+  { id: 'lw',  label: 'جناح شمال',  icon: '⚡', top: '29%', left: '78%' },
+  { id: 'mid', label: 'نص ملعب',    icon: '⚙️', top: '49%', left: '50%' },
+  { id: 'dr',  label: 'دفاع يمين',  icon: '🛡️', top: '68%', left: '24%' },
+  { id: 'dl',  label: 'دفاع شمال',  icon: '🛡️', top: '68%', left: '76%' },
+  { id: 'gk',  label: 'جون',        icon: '🧤', top: '87%', left: '50%' }
+];
+let currentLineupBookingId = null;
+let currentLineupPendingCode = '';
+let pendingAvatarDataUrl = null;
+
+function ensurePlayerProfilesDB() {
+  if (!DB.playerProfiles || typeof DB.playerProfiles !== 'object') DB.playerProfiles = {};
+  return DB.playerProfiles;
+}
+
+function getProfileData(phone) {
+  if (!phone) return { name: '', phone: '', email: '', birth: '', avatar: '' };
+  const pDB = ensurePlayerProfilesDB()[phone] || {};
+  const pl = (typeof getPlayers === 'function' ? (getPlayers()[phone] || {}) : {});
+  const cur = (typeof user !== 'undefined' && user && user.phone === phone) ? user : {};
+  return {
+    name: pDB.name || cur.name || pl.name || '',
+    phone: phone,
+    email: pDB.email || cur.email || pl.email || '',
+    birth: pDB.birth || cur.birth || pl.birth || '',
+    avatar: pDB.avatar || cur.avatar || pl.avatar || ''
+  };
+}
+
+function renderAvatarHtml(avatar, name, sizePx, borderCss) {
+  const letter = ((name || 'ل').trim()[0] || 'ل').toUpperCase();
+  const sz = sizePx || 44;
+  const br = borderCss || '2px solid #fff';
+  if (avatar && avatar.startsWith('data:image')) {
+    return `<img src="${avatar}" alt="" style="width:${sz}px;height:${sz}px;border-radius:50%;object-fit:cover;border:${br};display:block;background:#0a2e1a;box-shadow:0 4px 12px rgba(0,0,0,.55)">`;
+  }
+  return `<div style="width:${sz}px;height:${sz}px;border-radius:50%;background:linear-gradient(135deg,#0a84ff,#22c55e);color:#fff;font-size:${Math.round(sz*0.44)}px;font-weight:900;display:flex;align-items:center;justify-content:center;border:${br};box-shadow:0 4px 12px rgba(0,0,0,.55)">${letter}</div>`;
+}
+
+window.onProfileAvatarPicked = function(ev) {
+  const file = ev && ev.target && ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const size = 160;
+      const canvas = document.createElement('canvas');
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const minSide = Math.min(img.width, img.height);
+      const sx = (img.width - minSide) / 2;
+      const sy = (img.height - minSide) / 2;
+      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+      pendingAvatarDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+      const av = document.getElementById('profAvatar');
+      if (av) av.innerHTML = `<img src="${pendingAvatarDataUrl}" style="width:100%;height:100%;object-fit:cover;display:block">`;
+      const msg = document.getElementById('profSaveMsg');
+      if (msg) msg.textContent = 'الصورة جاهزة — دوس «💾 حفظ البيانات والصورة» للتأكيد';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+};
+
+window.loadProfile = function() {
+  if (!user) return;
+  const prof = getProfileData(user.phone);
+  pendingAvatarDataUrl = prof.avatar || null;
+  const av = document.getElementById('profAvatar');
+  if (av) {
+    if (prof.avatar && prof.avatar.startsWith('data:image')) {
+      av.innerHTML = `<img src="${prof.avatar}" style="width:100%;height:100%;object-fit:cover;display:block">`;
+    } else {
+      av.innerHTML = ((prof.name || user.name || 'S').trim()[0] || 'S').toUpperCase();
+    }
+  }
+  const nEl = document.getElementById('profName');
+  const pEl = document.getElementById('profPhone');
+  const eEl = document.getElementById('profEmail');
+  const bEl = document.getElementById('profBirth');
+  const msg = document.getElementById('profSaveMsg');
+  if (nEl) nEl.value = prof.name || '';
+  if (pEl) pEl.value = user.phone || '';
+  if (eEl) eEl.value = prof.email || '';
+  if (bEl) bEl.value = prof.birth || '';
+  if (msg) msg.textContent = '';
+};
+
+window.saveProfile = function() {
+  if (!user) return;
+  const n = (document.getElementById('profName').value || '').trim();
+  const newPh = (document.getElementById('profPhone').value || '').trim().replace(/\s+/g,'');
+  const em = (document.getElementById('profEmail').value || '').trim();
+  const bd = (document.getElementById('profBirth').value || '').trim();
+  if (!n) return toast && toast('اكتب اسمك الأول قبل الحفظ');
+  if (!newPh || newPh.length < 8) return toast && toast('اكتب رقم موبايل صحيح');
+
+  const oldPh = user.phone;
+  const av = pendingAvatarDataUrl || user.avatar || '';
+
+  const players = (typeof getPlayers === 'function') ? getPlayers() : {};
+  const existing = players[oldPh] || {};
+  if (newPh !== oldPh) delete players[oldPh];
+  players[newPh] = { ...existing, name: n, phone: newPh, email: em, birth: bd, avatar: av };
+  if (typeof savePlayers === 'function') savePlayers(players);
+
+  user.name = n;
+  user.phone = newPh;
+  user.email = em;
+  user.birth = bd;
+  user.avatar = av;
+  try { localStorage.setItem('sakora_user', JSON.stringify(user)); } catch(_) {}
+
+  const pdb = ensurePlayerProfilesDB();
+  if (newPh !== oldPh) delete pdb[oldPh];
+  pdb[newPh] = { name: n, phone: newPh, email: em, birth: bd, avatar: av, updatedAt: Date.now() };
+
+  (DB.bookings || []).forEach(b => {
+    if (!b.lineup) return;
+    Object.keys(b.lineup).forEach(k => {
+      const slot = b.lineup[k];
+      if (slot && typeof slot === 'object' && (slot.phone === oldPh || slot.phone === newPh)) {
+        b.lineup[k] = { name: n, phone: newPh, avatar: av };
+      }
+    });
+  });
+
+  if (typeof save === 'function') save();
+  loadProfile();
+  const msg = document.getElementById('profSaveMsg');
+  if (msg) msg.textContent = '✓ تم حفظ بياناتك وصورتك بنجاح!';
+  if (typeof toast === 'function') toast('✓ تم حفظ بياناتك وصورتك بنجاح!');
+};
+
+window.deleteMyAccount = function() {
+  if (!user) return;
+  if (!confirm('متأكد إنك عايز تحذف حسابك؟')) return;
+  const players = (typeof getPlayers === 'function') ? getPlayers() : {};
+  delete players[user.phone];
+  if (typeof savePlayers === 'function') savePlayers(players);
+  try { localStorage.removeItem('sakora_user'); } catch(_) {}
+  location.reload();
+};
+
+function ensureInviteCode(b) {
+  if (!b.inviteCode) {
+    b.inviteCode = Math.random().toString(36).slice(2, 8).toUpperCase();
+    if (typeof save === 'function') save();
+  }
+  return String(b.inviteCode).toUpperCase();
+}
+
+function getSlotObj(raw) {
+  if (!raw) return null;
+  if (typeof raw === 'string') return { name: raw, phone: '', avatar: '' };
+  const live = raw.phone ? getProfileData(raw.phone) : null;
+  return {
+    name: (live && live.name) || raw.name || 'لاعب',
+    phone: raw.phone || '',
+    avatar: (live && live.avatar) || raw.avatar || ''
+  };
+}
+
+window.openLineup = function(bookingId, sharedCode) {
+  const b = (DB.bookings || []).find(x => x.id === bookingId);
+  if (!b) return toast && toast('الحجز غير موجود');
+  if (b.status !== 'ok') return toast && toast('التشكيلة بتفتح بعد تأكيد الحجز من صاحب الملعب');
+
+  currentLineupBookingId = bookingId;
+  const code = ensureInviteCode(b);
+  const provided = (sharedCode || currentLineupPendingCode || '').trim().toUpperCase();
+  const isOwnerOfBooking = user && (
+    b.phone === user.phone ||
+    user.role === 'platform_owner' ||
+    (user.role === 'pitch_owner' && user.pitchId === b.pitchId)
+  );
+  const unlocked = isOwnerOfBooking || (provided && provided === code);
+
+  document.getElementById('lineupMeta').textContent = `${b.pitchName} • ${b.date} • ${hLbl(b.hour)} (الحجز مؤكد ✓)`;
+  const gate = document.getElementById('lineupCodeGate');
+  const body = document.getElementById('lineupBody');
+  const badge = document.getElementById('lineupCodeBadge');
+
+  if (!unlocked) {
+    gate.style.display = 'block';
+    body.style.display = 'none';
+    document.getElementById('lineupCodeInput').value = '';
+    document.getElementById('lineupModal').style.display = 'flex';
+    return;
+  }
+
+  gate.style.display = 'none';
+  body.style.display = 'block';
+  if (isOwnerOfBooking && badge) {
+    badge.style.display = 'block';
+    badge.innerHTML = `🔑 كود دخول التشكيلة (ابعته لصحابك فقط): <b style="color:#62f53a;letter-spacing:2px;font-size:.96rem">${code}</b>`;
+  } else if (badge) {
+    badge.style.display = 'none';
+  }
+
+  if (!b.lineup) b.lineup = {};
+  const dotsWrap = document.getElementById('lineupDots');
+  dotsWrap.innerHTML = LINEUP_POS.map(pos => {
+    const slot = getSlotObj(b.lineup[pos.id]);
+    if (slot) {
+      const avHtml = renderAvatarHtml(slot.avatar, slot.name, 42, '2.5px solid #62f53a');
+      return `<button type="button" onclick="pickLineupPos('${pos.id}')" style="position:absolute;top:${pos.top};left:${pos.left};transform:translate(-50%,-50%);background:transparent;border:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;z-index:2">
+        ${avHtml}
+        <span style="background:rgba(4,24,14,.92);color:#fff;border:1.5px solid #62f53a;border-radius:8px;padding:2px 7px;font-size:.66rem;font-weight:900;white-space:nowrap;max-width:92px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 8px rgba(0,0,0,.55)">${slot.name}</span>
+      </button>`;
+    }
+    return `<button type="button" onclick="pickLineupPos('${pos.id}')" style="position:absolute;top:${pos.top};left:${pos.left};transform:translate(-50%,-50%);background:rgba(6,16,12,.72);color:#eaffec;border:2px dashed rgba(98,245,58,.85);border-radius:14px;padding:5px 9px;font-size:.68rem;font-weight:800;white-space:nowrap;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px">
+      <span style="font-size:1rem">${pos.icon}</span>
+      <span>${pos.label}</span>
+    </button>`;
+  }).join('');
+
+  const listWrap = document.getElementById('lineupList');
+  const entries = LINEUP_POS.filter(p => b.lineup[p.id]).map(p => {
+    const slot = getSlotObj(b.lineup[p.id]);
+    const miniAv = renderAvatarHtml(slot.avatar, slot.name, 26, '1.5px solid #62f53a');
+    return `<div class="item-row" style="margin:0;padding:6px 10px;align-items:center">
+      <span style="display:flex;align-items:center;gap:8px">${miniAv}<b>${slot.name}</b></span>
+      <span style="font-size:.78rem;color:#c9ffd0">${p.icon} ${p.label}</span>
+    </div>`;
+  }).join('');
+  listWrap.innerHTML = entries || '<div style="font-size:.78rem;color:var(--mut);text-align:center">لسه محدش اختار مركزه — ابعت الرابط والكود لصحابك!</div>';
+
+  const shareBtn = document.getElementById('btnShareLineup');
+  if (shareBtn) {
+    shareBtn.onclick = async () => {
+      const shareUrl = `${location.origin}${location.pathname}?lineup=${encodeURIComponent(b.id)}&code=${encodeURIComponent(code)}`;
+      const msg = `يلا بينا على ${b.pitchName} يوم ${b.date} الساعة ${hLbl(b.hour)} ⚽\nكود الدخول للتشكيلة: ${code}\nادخل واختار مركزك بصورتك واسمك:\n${shareUrl}`;
+      if (navigator.share) {
+        try { await navigator.share({ title: 'تشكيلة الماتش - ساكورا', text: msg, url: shareUrl }); return; } catch (_) {}
+      }
+      try { await navigator.clipboard.writeText(msg); toast('تم نسخ رابط التشكيلة + الكود — ابعته لصحابك واتساب ✓'); }
+      catch (_) { prompt('انسخ رابط التشكيلة:', shareUrl); }
+    };
+  }
+  document.getElementById('lineupModal').style.display = 'flex';
+};
+
+window.submitLineupCode = function() {
+  const b = (DB.bookings || []).find(x => x.id === currentLineupBookingId);
+  if (!b) return;
+  const entered = (document.getElementById('lineupCodeInput').value || '').trim().toUpperCase();
+  const real = ensureInviteCode(b);
+  if (!entered || entered !== real) {
+    return toast && toast('🚫 الكود غلط! اتأكد من الكود مع صاحب الحجز أو صاحب الملعب.');
+  }
+  currentLineupPendingCode = entered;
+  openLineup(b.id, entered);
+};
+
+window.pickLineupPos = function(posId) {
+  const b = (DB.bookings || []).find(x => x.id === currentLineupBookingId);
+  if (!b) return;
+  if (!b.lineup) b.lineup = {};
+
+  const myPhone = (user && user.phone) || '';
+  const prof = myPhone ? getProfileData(myPhone) : { name: '', phone: '', avatar: '' };
+  const myName = (prof.name || (user && user.name) || '').trim();
+  const existing = getSlotObj(b.lineup[posId]);
+
+  if (existing && myPhone && existing.phone === myPhone) {
+    if (confirm('عايز تشيل اسمك وصورتك من المركز ده؟')) {
+      delete b.lineup[posId];
+      if (typeof save === 'function') save();
+      openLineup(b.id, currentLineupPendingCode || b.inviteCode);
+      toast && toast('تم إلغاء مركزك من التشكيلة');
+    }
+    return;
+  }
+
+  if (existing && (!myPhone || existing.phone !== myPhone)) {
+    return toast && toast(`⚠️ المركز ده محجوز لـ «${existing.name}»! اختار مركز تاني فاضي.`);
+  }
+
+  let finalName = myName;
+  if (!finalName) {
+    const nm = prompt('اكتب اسمك اللي هيظهر في التشكيلة:', '');
+    if (!nm || !nm.trim()) return;
+    finalName = nm.trim();
+  }
+
+  // لاعب واحد = مركز واحد فقط
+  Object.keys(b.lineup).forEach(k => {
+    const sl = getSlotObj(b.lineup[k]);
+    if (!sl) return;
+    if ((myPhone && sl.phone === myPhone) || (!myPhone && sl.name === finalName)) {
+      delete b.lineup[k];
+    }
+  });
+
+  b.lineup[posId] = {
+    name: finalName,
+    phone: myPhone,
+    avatar: prof.avatar || (user && user.avatar) || ''
+  };
+  if (typeof save === 'function') save();
+  openLineup(b.id, currentLineupPendingCode || b.inviteCode);
+  if (typeof toast === 'function') toast('تم تسجيلك في مركز واحد بالتشكيلة ✓');
+};
+
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const params = new URLSearchParams(location.search);
+    const lid = params.get('lineup');
+    const lcode = params.get('code') || '';
+    if (lid) {
+      currentLineupPendingCode = lcode;
+      openLineup(lid, lcode);
+    }
+  }, 800);
+});
+</script>
+
+<script>
+(function() {
+  const params = new URLSearchParams(location.search);
+  const portal = (window.SAKORA_FORCED_PORTAL || params.get('portal') || 'player').toLowerCase();
+  window.SAKORA_PORTAL = portal;
+
+  window.openYallaChoices = function() {
+    const w = document.getElementById('yallaWelcome');
+    const t = document.getElementById('yallaTwoBars');
+    const f = document.getElementById('authFormCard');
+    if (w) w.style.display = 'none';
+    if (t) t.style.display = 'block';
+    if (f) f.style.display = 'none';
+  };
+  window.backToYallaWelcome = function() {
+    const w = document.getElementById('yallaWelcome');
+    const t = document.getElementById('yallaTwoBars');
+    const f = document.getElementById('authFormCard');
+    if (w) w.style.display = 'flex';
+    if (t) t.style.display = 'none';
+    if (f) f.style.display = 'none';
+  };
+  window.chooseYallaMode = function(mode) {
+    const w = document.getElementById('yallaWelcome');
+    const t = document.getElementById('yallaTwoBars');
+    const f = document.getElementById('authFormCard');
+    const title = document.getElementById('authFormTitle');
+    const sub = document.getElementById('authFormSub');
+    if (w) w.style.display = 'none';
+    if (t) t.style.display = 'none';
+    if (f) f.style.display = 'block';
+    if (title) title.textContent = mode === 'login' ? '🔑 تسجيل دخول' : '✨ إنشاء حساب جديد';
+    if (sub) sub.textContent = mode === 'login' ? 'اكتب رقم موبايلك والباسورد للدخول' : 'سجل بياناتك مرة واحدة وابدأ الحجز فورًا';
+    if (window.setAuthMode) window.setAuthMode(mode);
+  };
+
+  window.applyPortalLock = function() {
+    const rp = document.getElementById('rPlayer');
+    const rpt = document.getElementById('rPitch');
+    const ro = document.getElementById('rOwner');
+    const tabs = document.getElementById('authModeTabs');
+    const w = document.getElementById('yallaWelcome');
+    const t = document.getElementById('yallaTwoBars');
+    const f = document.getElementById('authFormCard');
+    const bt = document.getElementById('btnBackTwoBars');
+    if (portal === 'partner') {
+      if (w) w.style.display = 'none';
+      if (t) t.style.display = 'none';
+      if (f) f.style.display = 'block';
+      if (bt) bt.style.display = 'none';
+      if (rp) rp.style.display = 'none';
+      if (ro) ro.style.display = 'none';
+      if (rpt) { rpt.style.display = ''; rpt.click(); }
+      if (tabs) tabs.style.display = 'none';
+      if (window.setAuthMode) window.setAuthMode('login');
+    } else if (portal === 'owner') {
+      if (w) w.style.display = 'none';
+      if (t) t.style.display = 'none';
+      if (f) f.style.display = 'block';
+      if (bt) bt.style.display = 'none';
+      if (rp) rp.style.display = 'none';
+      if (rpt) rpt.style.display = 'none';
+      if (ro) { ro.style.display = ''; ro.click(); }
+      if (tabs) tabs.style.display = 'none';
+      if (window.setAuthMode) window.setAuthMode('login');
+    } else {
+      if (w) w.style.display = 'flex';
+      if (t) t.style.display = 'none';
+      if (f) f.style.display = 'none';
+      if (bt) bt.style.display = 'block';
+      if (rpt) rpt.style.display = 'none';
+      if (ro) ro.style.display = 'none';
+      if (rp) { rp.style.display = 'none'; rp.click(); }
+      if (tabs) tabs.style.display = 'none';
+    }
+  };
+
+  window.renderOwnerLedger = function() {
+    const listWrap = document.getElementById('ownerLedgerList');
+    const totWrap = document.getElementById('ownerLedgerTotal');
+    const base = location.origin + location.pathname;
+    if (document.getElementById('lnkPlayer')) document.getElementById('lnkPlayer').textContent = base;
+    if (document.getElementById('lnkPartner')) document.getElementById('lnkPartner').textContent = base + '?portal=partner';
+    if (document.getElementById('lnkOwner')) document.getElementById('lnkOwner').textContent = base + '?portal=owner';
+    if (!listWrap || typeof DB === 'undefined') return;
+    const ledger = DB.ownerLedger || [];
+    const total = ledger.reduce((a, b) => a + (Number(b.price) || 0), 0);
+    if (totWrap) totWrap.textContent = `إجمالي الحسابات المؤكدة لكل الملاعب: ${total} ج (${ledger.length} حجز)`;
+    if (!ledger.length) {
+      listWrap.innerHTML = '<div style="font-size:.8rem;color:var(--mut)">لسه مفيش حجوزات مؤكدة متسجلة في الدفتر.</div>';
+      return;
+    }
+    listWrap.innerHTML = ledger.map(l => `
+      <div style="border:1px solid var(--line);border-radius:10px;padding:8px;font-size:.8rem;background:#0a1c13">
+        <b>${l.pitchName}</b> — <span style="color:#62f53a;font-weight:900">${l.price} ج</span> (${l.pay || ''})<br>
+        <span style="color:var(--mut)">اللاعب: ${l.player} (${l.phone || '-'}) • ${l.date} ${l.slot}<br>تأكيد بواسطة: ${l.confirmedBy} • ${l.confirmedAt}</span>
+      </div>
+    `).join('');
+  };
+
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      applyPortalLock();
+      renderOwnerLedger();
+    }, 150);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.closest && e.target.closest('#btnTopAdmin')) {
+      setTimeout(() => { renderOwnerLedger(); }, 80);
+    }
+  });
+})();
+</script>
+</body>
+</html>

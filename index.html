@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<script>window.SAKORA_FORCED_PORTAL="player";</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>ساكورا — احجز ملعبك في ثواني</title>
@@ -98,7 +99,7 @@ try {
 }
 </script>
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#62f53a">
+<meta name="theme-color" content="#06100c">
 </head>
 <body>
 
@@ -617,7 +618,7 @@ setTimeout(()=>{
 },400);
 
 
-const APP_VERSION='35';
+const APP_VERSION='36';
 async function checkAppUpdate(){
   try{
     const r=await fetch('./version.txt?t='+Date.now(),{cache:'no-store'});
@@ -1684,7 +1685,7 @@ window.addEventListener('load', () => {
 <script>
 (function() {
   const params = new URLSearchParams(location.search);
-  const portal = (params.get('portal') || 'player').toLowerCase();
+  const portal = (window.SAKORA_FORCED_PORTAL || params.get('portal') || 'player').toLowerCase();
   window.SAKORA_PORTAL = portal;
 
   window.openYallaChoices = function() {
