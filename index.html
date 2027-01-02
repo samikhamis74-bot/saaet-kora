@@ -357,6 +357,20 @@ try {
       <div style="font-size:.76rem;color:var(--mut);margin-top:6px">الدخول الافتراضي: الاسم <b>S@mikhamis</b> • الباسورد <b>202699</b> — تقدر تغيرهم هنا في أي وقت.</div>
     </div>
 
+    <div class="card" style="border-color:#62f53a">
+      <h3>🏟️ بيانات دخول ملاك الملاعب (VIP — من نفس صفحة الدخول)</h3>
+      <div style="display:grid;gap:8px">
+        <select id="vipPitchSel" onchange="fillVipOwnerFields()"></select>
+        <input id="vipOwnerUser" type="text" placeholder="اسم دخول مالك الملعب (مثال: abtal1)">
+        <input id="vipOwnerPass" type="text" placeholder="باسورد دخول مالك الملعب">
+        <div class="grid2">
+          <button class="sm" type="button" onclick="saveVipOwnerCreds()">💾 حفظ الاسم والباسورد</button>
+          <button class="sm sec" type="button" onclick="sendVipOwnerWhatsApp()">📲 إرسال واتساب</button>
+        </div>
+      </div>
+      <div id="vipOwnersList" style="display:grid;gap:5px;margin-top:10px"></div>
+    </div>
+
     <div class="card">
       <h3>🔄 تجديد باسورد لاعب برقم التليفون</h3>
       <div style="display:grid;gap:8px">
@@ -654,7 +668,7 @@ setTimeout(()=>{
 },400);
 
 
-const APP_VERSION='39';
+const APP_VERSION='40';
 async function checkAppUpdate(){
   try{
     const r=await fetch('./version.txt?t='+Date.now(),{cache:'no-store'});
@@ -1889,6 +1903,83 @@ document.addEventListener('input', function(e) {
 window.addEventListener('DOMContentLoaded', window.attachEyeToggles);
 window.addEventListener('load', window.attachEyeToggles);
 setTimeout(window.attachEyeToggles, 600);
+</script>
+
+
+<script>
+window.renderVipOwnerCard = function() {
+  const sel = document.getElementById('vipPitchSel');
+  const list = document.getElementById('vipOwnersList');
+  if (!sel || typeof DB === 'undefined' || !Array.isArray(DB.pitches)) return;
+  const prev = sel.value;
+  sel.innerHTML = DB.pitches.map(p => `<option value="${p.id}">🏟️ ${p.name}</option>`).join('');
+  if (prev && DB.pitches.some(p => p.id === prev)) sel.value = prev;
+  fillVipOwnerFields();
+  if (list) {
+    list.innerHTML = DB.pitches.map(p => {
+      const u = p.ownerUser || p.ownerPhone || 'غير محدد';
+      const pw = p.ownerPass || p.roomCode || 'غير محدد';
+      return `<div class="item-row" style="margin:0;padding:6px 10px;font-size:.78rem">
+        <span>🏟️ <b>${p.name}</b></span>
+        <span style="color:#c9ffd0">${u} • ${pw}</span>
+      </div>`;
+    }).join('');
+  }
+};
+
+window.fillVipOwnerFields = function() {
+  const sel = document.getElementById('vipPitchSel');
+  if (!sel || typeof DB === 'undefined') return;
+  const p = (DB.pitches || []).find(x => x.id === sel.value);
+  const uEl = document.getElementById('vipOwnerUser');
+  const pEl = document.getElementById('vipOwnerPass');
+  if (!p) return;
+  if (uEl) uEl.value = p.ownerUser || p.ownerPhone || '';
+  if (pEl) pEl.value = p.ownerPass || p.roomCode || '';
+};
+
+window.saveVipOwnerCreds = function() {
+  const sel = document.getElementById('vipPitchSel');
+  if (!sel || typeof DB === 'undefined') return;
+  const p = (DB.pitches || []).find(x => x.id === sel.value);
+  if (!p) return toast && toast('اختار ملعب الأول');
+  const u = (document.getElementById('vipOwnerUser').value || '').trim();
+  const pw = (window.normDigits ? window.normDigits(document.getElementById('vipOwnerPass').value || '') : (document.getElementById('vipOwnerPass').value || '')).trim();
+  if (!u || pw.length < 4) return toast && toast('اكتب اسم دخول وباسورد 4 أرقام أو حروف على الأقل');
+  p.ownerUser = u;
+  p.ownerPass = pw;
+  if (typeof save === 'function') save();
+  renderVipOwnerCard();
+  if (typeof renderOwnerPitchEditor === 'function') renderOwnerPitchEditor();
+  toast && toast('✅ تم حفظ بيانات دخول «' + p.name + '» بنجاح!');
+};
+
+window.sendVipOwnerWhatsApp = function() {
+  const sel = document.getElementById('vipPitchSel');
+  if (!sel || typeof DB === 'undefined') return;
+  const p = (DB.pitches || []).find(x => x.id === sel.value);
+  if (!p) return;
+  const u = (document.getElementById('vipOwnerUser').value || p.ownerUser || '').trim();
+  const pw = (document.getElementById('vipOwnerPass').value || p.ownerPass || '').trim();
+  let ph = String(p.ownerPhone || '').replace(/\D+/g, '');
+  if (!ph) {
+    ph = (prompt('اكتب رقم واتساب مالك الملعب:', '') || '').replace(/\D+/g, '');
+    if (!ph) return;
+  }
+  if (ph.startsWith('01')) ph = '2' + ph;
+  const msg = encodeURIComponent(`بيانات دخولك لإدارة ${p.name} على تطبيق ساكورا ⚽
+اسم الدخول: ${u}
+الباسورد: ${pw}
+الرابط: ${location.origin}${location.pathname}`);
+  window.open('https://wa.me/' + ph + '?text=' + msg, '_blank');
+};
+
+// Auto-refresh when opening Owner panel
+document.addEventListener('click', function(e) {
+  const btn = e.target && e.target.closest && e.target.closest('#btnTopAdmin');
+  if (btn) setTimeout(window.renderVipOwnerCard, 120);
+});
+window.addEventListener('load', () => setTimeout(window.renderVipOwnerCard, 900));
 </script>
 
 </body>
