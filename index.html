@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<script>window.SAKORA_FORCED_PORTAL="player";</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>ساكورا — احجز ملعبك في ثواني</title>
@@ -158,7 +157,7 @@ try {
     </div>
     <div style="display:grid;gap:8px;text-align:right">
       <input id="inName" placeholder="الاسم الكامل">
-      <input id="inPhone" type="tel" placeholder="رقم الموبايل (عليه واتساب)">
+      <input id="inPhone" type="text" placeholder="اسم الدخول أو رقم الموبايل">
       <input id="inPass" type="password" placeholder="كلمة المرور (4 أرقام أو حروف على الأقل)">
       <input id="inPass2" type="password" placeholder="تأكيد كلمة المرور">
       <button type="button" id="btnEnter" style="padding:13px;font-size:1rem">✨ إنشاء حساب ودخول الآن</button>
@@ -348,13 +347,14 @@ try {
       </div>
     </div>
 
-    <div class="card">
-      <h3>🔑 تغيير باسورد الأونر الرئيسي</h3>
-      <div class="row">
-        <input id="inNewOwnerPass" type="text" placeholder="اكتب الباسورد الجديد للأونر" style="flex:1">
-        <button class="sm" id="btnSaveOwnerPass" type="button">حفظ</button>
+    <div class="card" style="border-color:#62f53a">
+      <h3>🔑 بيانات دخول الأونر الرئيسي (من نفس صفحة الدخول)</h3>
+      <div style="display:grid;gap:8px">
+        <input id="inNewOwnerUser" type="text" placeholder="اسم دخول الأونر (الافتراضي: S@mikhamis)">
+        <input id="inNewOwnerPass" type="text" placeholder="باسورد الأونر الجديد (الافتراضي: 202699)">
+        <button class="sm" id="btnSaveOwnerPass" type="button">💾 حفظ اسم وباسورد الأونر</button>
       </div>
-      <div style="font-size:.76rem;color:var(--mut);margin-top:6px">الباسورد المبدئي لأول مرة هو: <b>202699</b> — غيّره هنا لأي رقم سري يعجبك.</div>
+      <div style="font-size:.76rem;color:var(--mut);margin-top:6px">الدخول الافتراضي: الاسم <b>S@mikhamis</b> • الباسورد <b>202699</b> — تقدر تغيرهم هنا في أي وقت.</div>
     </div>
 
     <div class="card">
@@ -514,7 +514,13 @@ function fillLoginPitches(){
 $('rPlayer').onclick=()=>{rolePick='player';$('rPlayer').className='';$('rPitch').className='sec';$('rOwner').className='sec';$('pitchPickWrap').classList.add('hide')};
 $('rPitch').onclick=()=>{rolePick='pitch_owner';$('rPitch').className='';$('rPlayer').className='sec';$('rOwner').className='sec';$('pitchPickWrap').classList.remove('hide');fillLoginPitches()};
 $('rOwner').onclick=()=>{rolePick='platform_owner';$('rOwner').className='';$('rPlayer').className='sec';$('rPitch').className='sec';$('pitchPickWrap').classList.add('hide')};
-const getOwnerPass=()=>localStorage.getItem('sakora_owner_pass')||'202699';
+const getOwnerUser=()=>((typeof DB!=='undefined'&&DB&&DB.ownerUser)||localStorage.getItem('sakora_owner_user')||'S@mikhamis').trim();
+const getOwnerPass=()=>((typeof DB!=='undefined'&&DB&&DB.ownerPass)||localStorage.getItem('sakora_owner_pass')||'202699').trim();
+const saveOwnerCreds=(u,p)=>{
+  if(u){localStorage.setItem('sakora_owner_user',u);if(typeof DB!=='undefined'&&DB)DB.ownerUser=u;}
+  if(p){localStorage.setItem('sakora_owner_pass',p);if(typeof DB!=='undefined'&&DB)DB.ownerPass=p;}
+  if(typeof save==='function')save();
+};
 const getPlayers=()=>{const loc=JSON.parse(localStorage.getItem('sakora_players')||'{}');return Object.assign({},loc,(DB&&DB.players)||{});};
 const savePlayers=p=>{localStorage.setItem('sakora_players',JSON.stringify(p));if(typeof DB!=='undefined'){DB.players=p;save();}};
 
@@ -522,10 +528,13 @@ const saveOwnerPass=pw=>localStorage.setItem('sakora_owner_pass',pw);
 setTimeout(()=>{
   const bo=$('btnSaveOwnerPass');
   if(bo)bo.onclick=()=>{
-    const v=($('inNewOwnerPass').value||'').trim();
-    if(v.length<4)return toast('اكتب باسورد 4 أرقام أو حروف على الأقل');
-    saveOwnerPass(v);$('inNewOwnerPass').value='';
-    toast('✅ تم تغيير باسورد الأونر بنجاح!');
+    const nu=(($('inNewOwnerUser')&&$('inNewOwnerUser').value)||'').trim()||getOwnerUser();
+    const np=($('inNewOwnerPass').value||'').trim()||getOwnerPass();
+    if(np.length<4)return toast('اكتب باسورد 4 أرقام أو حروف على الأقل');
+    saveOwnerCreds(nu,np);
+    if($('inNewOwnerUser'))$('inNewOwnerUser').value='';
+    $('inNewOwnerPass').value='';
+    toast('✅ تم حفظ اسم وباسورد الأونر ('+nu+') بنجاح!');
   };
   const br=$('btnResetPlayerPass');
   if(br)br.onclick=()=>{
@@ -549,44 +558,69 @@ setTimeout(()=>{
 
 
 $('btnEnter').onclick=()=>{
-  const n=$('inName').value.trim(),ph=$('inPhone').value.trim(),pw=($('inPass').value||'').trim();
-  const isSignup = (rolePick==='player' && window.sakoraAuthMode==='signup');
+  const n=$('inName').value.trim();
+  const idRaw=$('inPhone').value.trim();
+  const pw=($('inPass').value||'').trim();
+  const isSignup = (window.sakoraAuthMode==='signup');
   const pw2 = ($('inPass2')?$('inPass2').value:'').trim();
-  if(!ph||!pw)return toast('❌ اكتب رقم الموبايل والباسورد');
+  if(!idRaw||!pw)return toast('❌ اكتب اسم الدخول (أو رقم الموبايل) والباسورد');
+
+  const idLow = idRaw.toLowerCase();
+  const ownerUserLow = getOwnerUser().toLowerCase();
+  const ownerPassVal = getOwnerPass();
+
+  // 1) في حالة إنشاء حساب جديد -> للعملاء فقط!
   if(isSignup){
     if(!n)return toast('❌ اكتب اسمك الكامل لإنشاء الحساب');
     if(pw.length<4)return toast('❌ اختار باسورد 4 أرقام أو حروف على الأقل');
     if(pw!==pw2)return toast('❌ الباسورد وتأكيد الباسورد مش متطابقين');
+    if(idLow===ownerUserLow)return toast('🚫 الاسم ده محجوز لإدارة المنصة!');
+    const ownerTaken=(DB.pitches||[]).some(p=>(p.ownerUser&&String(p.ownerUser).toLowerCase()===idLow)||(p.ownerPhone&&String(p.ownerPhone).trim()===idRaw));
+    if(ownerTaken)return toast('🚫 الحساب ده مسجل كمالك ملعب — اضغط «تسجيل دخول».');
+    const players=getPlayers();
+    if(players[idRaw])return toast('⚠️ الرقم ده مسجل قبل كده! اضغط على «تسجيل دخول».');
+    players[idRaw]={name:n,phone:idRaw,pass:pw};
+    savePlayers(players);
+    user={name:n,phone:idRaw,role:'player',pitchId:null};
+    localStorage.setItem('sakora_user',JSON.stringify(user));
+    start();
+    return;
   }
 
-  if(rolePick==='platform_owner'){
-    if(pw!==getOwnerPass()){
-      return toast('🚫 باسورد الأونر غلط! ممنوع الدخول.');
-    }
-  }else if(rolePick==='pitch_owner'){
-    const pid=$('loginPitchSel').value;
-    const pp=DB.pitches.find(x=>x.id===pid);
-    const code=($('loginRoomCode').value||pw).trim();
-    const expected=(pp&&pp.roomCode)?String(pp.roomCode):'';
-    if(!expected||code!==expected){
-      return toast('🚫 كود الغرفة غلط! ارجع للأونر لاستلام الكود الصحيح.');
-    }
-  }else{
-    const players=getPlayers();
-    if(players[ph]){
-      if(window.sakoraAuthMode==='signup'){
-        return toast('⚠️ الرقم ده مسجل قبل كده! اضغط على «تسجيل دخول».');
-      }
-      if(players[ph].pass!==pw){
-        return toast('🚫 الباسورد غلط لهذا الرقم!');
-      }
-    }else{
-      if(pw.length<4)return toast('اختار باسورد 4 أرقام أو حروف على الأقل');
-      players[ph]={name:n,phone:ph,pass:pw};
-      savePlayers(players);
-    }
+  // 2) تسجيل دخول ذكي تلقائي — يفرّق بين الأونر ومالك الملعب والعميل لوحده!
+  // (أ) الأونر الرئيسي
+  if(idLow===ownerUserLow){
+    if(pw!==ownerPassVal)return toast('🚫 باسورد الأونر غلط!');
+    user={name:n||'الأونر سامي خميس',phone:idRaw,role:'platform_owner',pitchId:null};
+    localStorage.setItem('sakora_user',JSON.stringify(user));
+    start();
+    toast('👑 أهلاً بيك يا أونر — تم فتح لوحة التحكم الكاملة');
+    return;
   }
-  const _savedName=(rolePick==='player'&&(getPlayers()[ph]||{}).name)||'';user={name:n||_savedName||'لاعب',phone:ph,role:rolePick,pitchId:rolePick==='pitch_owner'?$('loginPitchSel').value:null};
+
+  // (ب) مالك ملعب محدد (باسم الدخول أو رقم الموبايل + الباسورد أو كود الغرفة)
+  const matchedPitch=(DB.pitches||[]).find(p=>{
+    const uMatch = p.ownerUser && String(p.ownerUser).trim().toLowerCase()===idLow;
+    const pMatch = p.ownerPhone && String(p.ownerPhone).trim()===idRaw;
+    return uMatch || pMatch;
+  });
+  if(matchedPitch){
+    const validPass = (matchedPitch.ownerPass && String(matchedPitch.ownerPass).trim()===pw) ||
+                      (matchedPitch.roomCode && String(matchedPitch.roomCode).trim()===pw);
+    if(!validPass)return toast('🚫 باسورد مالك الملعب غلط! ارجع للأونر لو نسيته.');
+    user={name:matchedPitch.ownerName||n||'مالك الملعب',phone:matchedPitch.ownerPhone||idRaw,role:'pitch_owner',pitchId:matchedPitch.id};
+    localStorage.setItem('sakora_user',JSON.stringify(user));
+    start();
+    toast('🏟️ أهلاً بيك — تم فتح غرفة «'+matchedPitch.name+'» فقط');
+    return;
+  }
+
+  // (ج) عميل / لاعب عادي
+  const players=getPlayers();
+  if(!players[idRaw])return toast('⚠️ الحساب ده مش مسجل — اضغط «إنشاء حساب جديد».');
+  if(players[idRaw].pass!==pw)return toast('🚫 الباسورد غلط لهذا الحساب!');
+  const _savedName=(players[idRaw]||{}).name||'';
+  user={name:n||_savedName||'لاعب',phone:idRaw,role:'player',pitchId:null};
   localStorage.setItem('sakora_user',JSON.stringify(user));
   $('inPass').value='';
   
@@ -597,7 +631,8 @@ window.addEventListener('beforeinstallprompt',e=>{
   if(!isStandalone())$('installGate').style.display='flex';
 });
 setTimeout(()=>{
-  if(!isStandalone()&&!sessionStorage.getItem('sakora_skip_inst')){
+  // لا نغلق الشاشة أبداً إلا لو كروم جاهز فعلاً للتثبيت بضغطة واحدة
+  if(deferredPrompt&&!isStandalone()&&!sessionStorage.getItem('sakora_skip_inst')){
     $('installGate').style.display='flex';
   }
   const bi=$('btnInstallNow'),bs=$('btnSkipInstall');
@@ -618,7 +653,7 @@ setTimeout(()=>{
 },400);
 
 
-const APP_VERSION='36';
+const APP_VERSION='37';
 async function checkAppUpdate(){
   try{
     const r=await fetch('./version.txt?t='+Date.now(),{cache:'no-store'});
@@ -1059,6 +1094,10 @@ window.renderOwnerPitchEditor = function() {
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
         <input id="epOwnerName_${idx}" value="${(p.ownerName||'').replace(/"/g,'&quot;')}" placeholder="اسم مالك الملعب">
         <input id="epOwnerPhone_${idx}" value="${(p.ownerPhone||'').replace(/"/g,'&quot;')}" placeholder="رقم مالك الملعب">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <input id="epOwnerUser_${idx}" value="${(p.ownerUser||'').replace(/"/g,'&quot;')}" placeholder="اسم دخول المالك (مثال: abtal1)">
+        <input id="epOwnerPass_${idx}" value="${(p.ownerPass||'').replace(/"/g,'&quot;')}" placeholder="باسورد دخول المالك">
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
         <input id="epStartH_${idx}" type="number" min="0" max="23" value="${p.startHour!=null?p.startHour:10}" placeholder="بداية العمل (مثلاً 10)">
