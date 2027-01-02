@@ -559,10 +559,10 @@ setTimeout(()=>{
 
 $('btnEnter').onclick=()=>{
   const n=$('inName').value.trim();
-  const idRaw=$('inPhone').value.trim();
-  const pw=($('inPass').value||'').trim();
+  const idRaw=(window.normDigits?window.normDigits($('inPhone').value):$('inPhone').value).trim();
+  const pw=(window.normDigits?window.normDigits($('inPass').value||''):($('inPass').value||'')).trim();
   const isSignup = (window.sakoraAuthMode==='signup');
-  const pw2 = ($('inPass2')?$('inPass2').value:'').trim();
+  const pw2 = (window.normDigits?window.normDigits($('inPass2')?$('inPass2').value:''):($('inPass2')?$('inPass2').value:'')).trim();
   if(!idRaw||!pw)return toast('❌ اكتب اسم الدخول (أو رقم الموبايل) والباسورد');
 
   const idLow = idRaw.toLowerCase();
@@ -654,7 +654,7 @@ setTimeout(()=>{
 },400);
 
 
-const APP_VERSION='38';
+const APP_VERSION='39';
 async function checkAppUpdate(){
   try{
     const r=await fetch('./version.txt?t='+Date.now(),{cache:'no-store'});
@@ -1650,7 +1650,7 @@ window.openLineup = function(bookingId, sharedCode) {
 window.submitLineupCode = function() {
   const b = (DB.bookings || []).find(x => x.id === currentLineupBookingId);
   if (!b) return;
-  const entered = (document.getElementById('lineupCodeInput').value || '').trim().toUpperCase();
+  const entered = (window.normDigits ? window.normDigits(document.getElementById('lineupCodeInput').value || '') : (document.getElementById('lineupCodeInput').value || '')).trim().toUpperCase();
   const real = ensureInviteCode(b);
   if (!entered || entered !== real) {
     return toast && toast('🚫 الكود غلط! اتأكد من الكود مع صاحب الحجز أو صاحب الملعب.');
@@ -1836,5 +1836,60 @@ window.addEventListener('load', () => {
   });
 })();
 </script>
+
+<script>
+// تحويل الأرقام العربي (٠١٢٣٤٥٦٧٨٩) لإنجليزي تلقائي في كل الخانات
+window.normDigits = function(s) {
+  return String(s || '')
+    .replace(/[٠-٩]/g, d => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)])
+    .replace(/[۰-۹]/g, d => '0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]);
+};
+
+// إضافة علامة العين لإظهار/إخفاء الباسورد عند كل خانة باسورد تلقائياً
+window.attachEyeToggles = function() {
+  document.querySelectorAll('input[type="password"]').forEach(inp => {
+    if (inp.dataset.eyeAdded) return;
+    inp.dataset.eyeAdded = '1';
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'position:relative;width:100%';
+    inp.parentNode.insertBefore(wrap, inp);
+    wrap.appendChild(inp);
+    inp.style.paddingLeft = '44px';
+    inp.style.width = '100%';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'إظهار أو إخفاء كلمة المرور');
+    btn.textContent = '👁️';
+    btn.style.cssText = 'position:absolute;left:8px;top:50%;transform:translateY(-50%);background:transparent;border:none;font-size:1.15rem;padding:4px 6px;cursor:pointer;box-shadow:none;line-height:1;opacity:.9;width:auto';
+    btn.onclick = function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const show = (inp.type === 'password');
+      inp.type = show ? 'text' : 'password';
+      btn.textContent = show ? '🙈' : '👁️';
+    };
+    wrap.appendChild(btn);
+  });
+};
+
+// تحويل الأرقام تلقائي عند الكتابة في خانات الموبايل والباسورد والكود
+document.addEventListener('input', function(e) {
+  const t = e.target;
+  if (!t || (t.tagName !== 'INPUT')) return;
+  if (t.type === 'password' || t.type === 'tel' || ['inPhone','inPass','inPass2','profPhone','loginRoomCode','lineupCodeInput','resetPhone','resetNewPass','inNewOwnerPass'].includes(t.id)) {
+    const fixed = window.normDigits(t.value);
+    if (fixed !== t.value) {
+      const pos = t.selectionStart;
+      t.value = fixed;
+      try { t.setSelectionRange(pos, pos); } catch(_) {}
+    }
+  }
+}, true);
+
+window.addEventListener('DOMContentLoaded', window.attachEyeToggles);
+window.addEventListener('load', window.attachEyeToggles);
+setTimeout(window.attachEyeToggles, 600);
+</script>
+
 </body>
 </html>
