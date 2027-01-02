@@ -1092,19 +1092,46 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-// Live Cloud Sync helper with sakora-848f3 Firestore (falls back safely to localStorage)
+// Live real-time sync with sakora-848f3 Firestore (بث مباشر بين كل الموبايلات)
 (function() {
   const SYNC_DOC = 'main';
+  let warnedPerm = false;
+  function warnSyncErr(err) {
+    if (warnedPerm) return;
+    const msg = (err && (err.code || err.message)) || '';
+    if (String(msg).includes('permission')) {
+      warnedPerm = true;
+      if (typeof toast === 'function') toast('⚠️ البث المباشر متوقف: حدّث قواعد فايربيز');
+    }
+    console.warn('Sakora sync error:', err);
+  }
+  function refreshAllViewsLive() {
+    try { if (typeof renderHome === 'function') renderHome(); } catch (_) {}
+    try {
+      const vb = document.getElementById('vBook');
+      if (vb && !vb.classList.contains('hide') && typeof renderSeats === 'function') renderSeats();
+      else if (vb && !vb.classList.contains('hide') && typeof renderBook === 'function') renderBook();
+    } catch (_) {}
+    try { if (typeof renderMy === 'function') renderMy(); } catch (_) {}
+    try { if (typeof renderRoom === 'function') renderRoom(); } catch (_) {}
+    try { if (typeof renderMalaby === 'function') renderMalaby(); } catch (_) {}
+    try { if (typeof renderConsult === 'function') renderConsult(); } catch (_) {}
+    try { if (typeof renderOwnerPitchEditor === 'function') renderOwnerPitchEditor(); } catch (_) {}
+    try { if (typeof renderVipOwnerCard === 'function') renderVipOwnerCard(); } catch (_) {}
+    try { if (typeof renderOwnerLedger === 'function') renderOwnerLedger(); } catch (_) {}
+  }
+
   window.sakoraPushCloud = function(dbObj) {
     try {
       if (window.sakoraCloudDb && dbObj) {
         window.sakoraCloudDb.collection('app_state').doc(SYNC_DOC).set(
           Object.assign({}, dbObj, { updatedAt: Date.now() }),
           { merge: true }
-        ).catch(() => {});
+        ).catch(warnSyncErr);
       }
-    } catch (_) {}
+    } catch (e) { warnSyncErr(e); }
   };
+
   try {
     if (window.sakoraCloudDb) {
       window.sakoraCloudDb.collection('app_state').doc(SYNC_DOC).onSnapshot((snap) => {
@@ -1115,17 +1142,14 @@ if ('serviceWorker' in navigator) {
               localStorage.setItem(KEY, JSON.stringify(remote));
               if (typeof DB !== 'undefined') {
                 DB = remote;
-                if (typeof renderHome === 'function') renderHome();
-  if (typeof renderOwnerPitchEditor === 'function') renderOwnerPitchEditor();
-                if (typeof renderRoom === 'function') renderRoom();
-                if (typeof renderMalaby === 'function') renderMalaby();
+                refreshAllViewsLive();
               }
             } catch (_) {}
           }
         }
-      }, () => {});
+      }, warnSyncErr);
     }
-  } catch (_) {}
+  } catch (e) { warnSyncErr(e); }
 })();
 </script>
 
