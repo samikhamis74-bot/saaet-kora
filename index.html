@@ -583,7 +583,7 @@ setTimeout(()=>{
 },400);
 
 
-const APP_VERSION='32';
+const APP_VERSION='33';
 async function checkAppUpdate(){
   try{
     const r=await fetch('./version.txt?t='+Date.now(),{cache:'no-store'});
@@ -1407,25 +1407,22 @@ window.addEventListener('load', () => {
     const ro = document.getElementById('rOwner');
     const tabs = document.getElementById('authModeTabs');
     if (portal === 'partner') {
-      // Partner portal: Pitch Owner Login ONLY (no signup, no player/owner buttons)
-      if (rp) rp.classList.add('hide');
-      if (ro) ro.classList.add('hide');
-      if (rpt) { rpt.classList.remove('hide'); rpt.click(); }
-      if (tabs) tabs.classList.add('hide');
+      if (rp) rp.style.display = 'none';
+      if (ro) ro.style.display = 'none';
+      if (rpt) { rpt.style.display = ''; rpt.click(); }
+      if (tabs) tabs.style.display = 'none';
       if (window.setAuthMode) window.setAuthMode('login');
     } else if (portal === 'owner') {
-      // Owner portal: Platform Owner Login ONLY (no signup, no player/partner buttons)
-      if (rp) rp.classList.add('hide');
-      if (rpt) rpt.classList.add('hide');
-      if (ro) { ro.classList.remove('hide'); ro.click(); }
-      if (tabs) tabs.classList.add('hide');
+      if (rp) rp.style.display = 'none';
+      if (rpt) rpt.style.display = 'none';
+      if (ro) { ro.style.display = ''; ro.click(); }
+      if (tabs) tabs.style.display = 'none';
       if (window.setAuthMode) window.setAuthMode('login');
     } else {
-      // Default Customer portal: Player Signup/Login ONLY (HIDE partner & owner completely!)
-      if (rpt) rpt.classList.add('hide');
-      if (ro) ro.classList.add('hide');
-      if (rp) { rp.classList.remove('hide'); rp.click(); }
-      if (tabs) tabs.classList.remove('hide');
+      if (rpt) rpt.style.display = 'none';
+      if (ro) ro.style.display = 'none';
+      if (rp) { rp.style.display = ''; rp.click(); }
+      if (tabs) tabs.style.display = '';
     }
   };
 
