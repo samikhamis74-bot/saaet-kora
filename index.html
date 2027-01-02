@@ -265,6 +265,23 @@ try {
 
   <!-- 5) لوحة الأونر لإضافة ملاعب وشركاء جدد -->
   <section id="vAdmin" class="hide">
+
+    <div class="card" style="border-color:#62f53a;background:#08170f;margin-bottom:12px">
+      <h3 style="margin:0 0 6px">💰 دفتر حسابات وإيرادات كل الملاعب (لا يمكن حذفه)</h3>
+      <p style="font-size:.76rem;color:var(--mut);margin:0 0 8px">أي حجز يأكده أي صاحب ملعب بيتنسخ هنا تلقائيًا للأبد — وممنوع على صاحب الملعب إلغاؤه أو مسحه.</p>
+      <div id="ownerLedgerTotal" style="font-size:.95rem;color:#62f53a;font-weight:900;margin-bottom:8px"></div>
+      <div id="ownerLedgerList" style="display:grid;gap:6px;max-height:260px;overflow-y:auto"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:12px">
+      <h3 style="margin:0 0 6px">🔗 اللينكات التلاتة المنفصلة للتطبيق</h3>
+      <div style="display:grid;gap:6px;font-size:.78rem">
+        <div style="padding:8px;border:1px solid var(--line);border-radius:10px"><b>1️⃣ لينك العملاء (حساب جديد ودخول فقط):</b><br><span id="lnkPlayer" style="color:#62f53a;word-break:break-all"></span></div>
+        <div style="padding:8px;border:1px solid var(--line);border-radius:10px"><b>2️⃣ لينك ملاك الملاعب (دخول فقط بدون تسجيل):</b><br><span id="lnkPartner" style="color:#62f53a;word-break:break-all"></span></div>
+        <div style="padding:8px;border:1px solid var(--line);border-radius:10px"><b>3️⃣ لينك الأونر (سامي فقط):</b><br><span id="lnkOwner" style="color:#62f53a;word-break:break-all"></span></div>
+      </div>
+    </div>
+
     <div class="card">
       <h3>👑 إدارة ملاعب وشركاء ساكورا</h3>
       <div class="card" style="margin:8px 0 12px;border-color:var(--neon);background:#08170f">
@@ -566,7 +583,7 @@ setTimeout(()=>{
 },400);
 
 
-const APP_VERSION='31';
+const APP_VERSION='32';
 async function checkAppUpdate(){
   try{
     const r=await fetch('./version.txt?t='+Date.now(),{cache:'no-store'});
@@ -716,7 +733,7 @@ function renderRoom(){
   list.forEach(b=>{
     const d=document.createElement('div');d.className='item-row';
     d.innerHTML=`<div><b>${b.player}</b> (${b.phone})<div style="font-size:.8rem;color:var(--mut)">${b.date} • ${hLbl(b.hour)} • ${b.price} ج • ${b.pay} ${b.ref?'['+b.ref+']':''}</div></div>
-      <div class="row">${b.status!=='ok'?`<button class="sm" onclick="actBook('${b.id}','ok')">✓ تأكيد</button>`:''}<button class="sm red" onclick="actBook('${b.id}','del')">إلغاء</button></div>`;
+      <div class="row">${b.status!=='ok'?`<button class="sm" onclick="actBook('${b.id}','ok')">✓ تأكيد</button>`:`<span class="badge">🔒 مؤكد ونهائي</span>`}${((b.status!=='ok')||isOwner)?`<button class="sm red" onclick="actBook('${b.id}','del')">إلغاء</button>`:''}</div>`;
     w.append(d);
   });
   const aw=$('roomAudit');
@@ -742,8 +759,34 @@ window.actBook=(id,act)=>{
       when
     });
   }
-  if(act==='ok'){if(b)b.status='ok';toast('تم تأكيد الحجز وتسجيل اسمك في السجل ✓')}
-  else{DB.bookings=DB.bookings.filter(x=>x.id!==id);toast('تم الإلغاء وتسجيل اسمك في السجل')}
+  if(act==='ok'){
+    if(b){
+      b.status='ok';
+      if(!DB.ownerLedger)DB.ownerLedger=[];
+      if(!DB.ownerLedger.some(l=>l.bookingId===b.id)){
+        DB.ownerLedger.unshift({
+          bookingId:b.id,
+          pitchId:b.pitchId,
+          pitchName:b.pitchName,
+          player:b.player,
+          phone:b.phone,
+          date:b.date,
+          slot:hLbl(b.hour),
+          price:b.price,
+          pay:b.pay,
+          confirmedBy:user.name,
+          confirmedAt:when
+        });
+      }
+    }
+    toast('تم تأكيد الحجز وتثبيته نهائيًا في حسابات الأونر ✓');
+  }else{
+    if(b && b.status==='ok' && user.role!=='platform_owner'){
+      return toast('🚫 ممنوع إلغاء أو حذف حجز مؤكد — التعديل للأونر فقط!');
+    }
+    DB.bookings=DB.bookings.filter(x=>x.id!==id);
+    toast('تم الإلغاء وتسجيل اسمك في السجل');
+  }
   save();renderRoom();
 };
 
@@ -1350,6 +1393,78 @@ window.addEventListener('load', () => {
     if (lid && lcode) openLineup(lid, lcode);
   }, 800);
 });
+</script>
+
+<script>
+(function() {
+  const params = new URLSearchParams(location.search);
+  const portal = (params.get('portal') || 'player').toLowerCase();
+  window.SAKORA_PORTAL = portal;
+
+  window.applyPortalLock = function() {
+    const rp = document.getElementById('rPlayer');
+    const rpt = document.getElementById('rPitch');
+    const ro = document.getElementById('rOwner');
+    const tabs = document.getElementById('authModeTabs');
+    if (portal === 'partner') {
+      // Partner portal: Pitch Owner Login ONLY (no signup, no player/owner buttons)
+      if (rp) rp.classList.add('hide');
+      if (ro) ro.classList.add('hide');
+      if (rpt) { rpt.classList.remove('hide'); rpt.click(); }
+      if (tabs) tabs.classList.add('hide');
+      if (window.setAuthMode) window.setAuthMode('login');
+    } else if (portal === 'owner') {
+      // Owner portal: Platform Owner Login ONLY (no signup, no player/partner buttons)
+      if (rp) rp.classList.add('hide');
+      if (rpt) rpt.classList.add('hide');
+      if (ro) { ro.classList.remove('hide'); ro.click(); }
+      if (tabs) tabs.classList.add('hide');
+      if (window.setAuthMode) window.setAuthMode('login');
+    } else {
+      // Default Customer portal: Player Signup/Login ONLY (HIDE partner & owner completely!)
+      if (rpt) rpt.classList.add('hide');
+      if (ro) ro.classList.add('hide');
+      if (rp) { rp.classList.remove('hide'); rp.click(); }
+      if (tabs) tabs.classList.remove('hide');
+    }
+  };
+
+  window.renderOwnerLedger = function() {
+    const listWrap = document.getElementById('ownerLedgerList');
+    const totWrap = document.getElementById('ownerLedgerTotal');
+    const base = location.origin + location.pathname;
+    if (document.getElementById('lnkPlayer')) document.getElementById('lnkPlayer').textContent = base;
+    if (document.getElementById('lnkPartner')) document.getElementById('lnkPartner').textContent = base + '?portal=partner';
+    if (document.getElementById('lnkOwner')) document.getElementById('lnkOwner').textContent = base + '?portal=owner';
+    if (!listWrap || typeof DB === 'undefined') return;
+    const ledger = DB.ownerLedger || [];
+    const total = ledger.reduce((a, b) => a + (Number(b.price) || 0), 0);
+    if (totWrap) totWrap.textContent = `إجمالي الحسابات المؤكدة لكل الملاعب: ${total} ج (${ledger.length} حجز)`;
+    if (!ledger.length) {
+      listWrap.innerHTML = '<div style="font-size:.8rem;color:var(--mut)">لسه مفيش حجوزات مؤكدة متسجلة في الدفتر.</div>';
+      return;
+    }
+    listWrap.innerHTML = ledger.map(l => `
+      <div style="border:1px solid var(--line);border-radius:10px;padding:8px;font-size:.8rem;background:#0a1c13">
+        <b>${l.pitchName}</b> — <span style="color:#62f53a;font-weight:900">${l.price} ج</span> (${l.pay || ''})<br>
+        <span style="color:var(--mut)">اللاعب: ${l.player} (${l.phone || '-'}) • ${l.date} ${l.slot}<br>تأكيد بواسطة: ${l.confirmedBy} • ${l.confirmedAt}</span>
+      </div>
+    `).join('');
+  };
+
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      applyPortalLock();
+      renderOwnerLedger();
+    }, 150);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.closest && e.target.closest('#btnTopAdmin')) {
+      setTimeout(() => { renderOwnerLedger(); }, 80);
+    }
+  });
+})();
 </script>
 </body>
 </html>
